@@ -12,6 +12,7 @@ public final class VerificationClient {
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
         if (++ticks > 5000) { System.out.println("JGL_UI_FAIL timeout"); mc.stop(); return; }
         if (mc.player == null || mc.level == null) return;
+        if (Boolean.getBoolean("justgashloot.trialVerification")) { VerificationTrialClient.tick(mc); return; }
         if (Boolean.getBoolean("justgashloot.voidVerification")) { VerificationVoidClient.tick(mc); return; }
         if (Boolean.getBoolean("justgashloot.recipeVerification")) { VerificationJei.tick(mc); return; }
         mc.getToastManager().clear();

@@ -10,7 +10,10 @@ final class ClientInit {
                 event.register(net.gasharaujo.justgashloot.client.LootKeys.DELETE_OUTPUT);
             });
             bus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
-                    event.register(ModContent.MENU.get(), net.gasharaujo.justgashloot.client.LootScreen::new));
+                    {
+                        event.register(ModContent.MENU.get(), net.gasharaujo.justgashloot.client.LootScreen::new);
+                        event.register(ModContent.TRIAL_MENU.get(), net.gasharaujo.justgashloot.client.LootScreen::new);
+                    });
         }
     }
 }

@@ -7,7 +7,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMON = ROOT / "common/src/main/resources"
-MODULES = ("forge-1.20.1", "neoforge-1.21.1", "neoforge-26.1.2")
+MODULES = ("neoforge-1.21.1", "neoforge-26.1.2")
 
 
 def write_json(path, value):
@@ -42,6 +42,7 @@ def generate_recipes(module):
 
     recipe("loot_tablet", ["nnn", "cac", "nnn"], {"n": "minecraft:iron_nugget", "c": "minecraft:cyan_stained_glass_pane", "a": "minecraft:light_blue_stained_glass_pane"})
     recipe("loot_generator", ["frf", "btb", "frf"], {"f": "minecraft:iron_ingot", "r": "minecraft:redstone", "b": "minecraft:chest", "t": "justgashloot:loot_tablet"})
+    recipe("trial_simulator", ["KLK"], {"K": "#justgashloot:trial_keys" if modern else {"tag": "justgashloot:trial_keys"}, "L": "justgashloot:loot_generator"})
     recipe("upgrade_base", ["nMn", "MUM", "nMn"], {"n": "minecraft:iron_nugget", "M": "minecraft:polished_deepslate", "U": "minecraft:redstone_block"})
     metals = ["iron_block", "gold_block", "diamond_block", "emerald_block", "crying_obsidian"]
     for category, corner in (("energy", "minecraft:redstone_block"), ("speed", "minecraft:clock"),
@@ -84,11 +85,22 @@ def main():
                      "bottom": "minecraft:block/smithing_table_top"}})
     write_json(assets / "models/item/loot_generator.json", {
         "parent": "justgashloot:block/loot_generator"})
+    write_json(assets / "blockstates/trial_simulator.json", {"variants": {
+        "operating=false": {"model": "justgashloot:block/trial_simulator"},
+        "operating=true": {"model": "justgashloot:block/trial_simulator_operating"}}})
+    for active in (False, True):
+        name = "trial_simulator_operating" if active else "trial_simulator"
+        suffix = "on_ominous" if active else "off"
+        write_json(assets / f"models/block/{name}.json", {
+            "parent": "minecraft:block/template_vault", "render_type": "minecraft:cutout",
+            "textures": {"front": f"minecraft:block/vault_front_{suffix}", "side": f"minecraft:block/vault_side_{suffix}",
+                         "top": "minecraft:block/smithing_table_top", "bottom": "minecraft:block/smithing_table_bottom"}})
+    write_json(assets / "models/item/trial_simulator.json", {"parent": "justgashloot:block/trial_simulator"})
     items = [name.split("/")[1] for name in textures if name.startswith("item/")]
     for name in items:
         write_json(assets / f"models/item/{name}.json", {
             "parent": "minecraft:item/generated", "textures": {"layer0": f"justgashloot:item/{name}"}})
-    for name in ["loot_generator", *items]:
+    for name in ["loot_generator", "trial_simulator", *items]:
         write_json(ROOT / "neoforge-26.1.2/src/main/resources/assets/justgashloot/items" / f"{name}.json", {
             "model": {"type": "minecraft:model", "model": f"justgashloot:item/{name}"}})
 
@@ -102,7 +114,7 @@ def main():
           "item.justgashloot.loot_tablet": "Loot Tablet",
           "item.justgashloot.player_upgrade": "Player Upgrade",
           "tooltip.justgashloot.upgrade_pending": "Initial structure: upgrade effects are not yet enabled.",
-          "message.justgashloot.large_drop": "This Loot Generator will drop more than 300 stacks. Sneak (Shift) to confirm. Lava and FE will be lost."}
+          "message.justgashloot.large_drop": "This machine will drop more than 300 stacks. Sneak (Shift) to confirm. Lava and FE will be lost."}
     pt = {"itemGroup.justgashloot": "Just Gash Loot",
           "block.justgashloot.loot_generator": "Gerador de Loot",
           "gui.justgashloot.upgrades": "Upgrades",
@@ -113,7 +125,7 @@ def main():
           "item.justgashloot.loot_tablet": "Tablet de Loot",
           "item.justgashloot.player_upgrade": "Upgrade de Jogador",
           "tooltip.justgashloot.upgrade_pending": "Estrutura inicial: os efeitos dos upgrades ainda não estão ativos.",
-          "message.justgashloot.large_drop": "Este Loot Generator derrubará mais de 300 pilhas. Agache (Shift) para confirmar. Lava e FE serão perdidos."}
+          "message.justgashloot.large_drop": "Esta máquina derrubará mais de 300 pilhas. Agache (Shift) para confirmar. Lava e FE serão perdidos."}
     for category, english, portuguese in (("energy", "Energy", "Energia"), ("speed", "Speed", "Velocidade"),
                                           ("quantity", "Quantity", "Quantidade"), ("quality", "Quality", "Qualidade")):
         for tier in range(1, 6):
@@ -132,10 +144,16 @@ def main():
         "message.justgashloot.no_table": ("This target has no real loot table to capture. Fixed Lootr contents cannot be copied.", "Este alvo não possui uma loot table real para capturar. Conteúdos fixos do Lootr não podem ser copiados."),
         "message.justgashloot.no_active": ("Select a saved, available loot table with Shift + right click first.", "Selecione uma loot table salva e disponível com Shift + botão direito primeiro."),
         "message.justgashloot.captured": ("Saved and selected: %s", "Salva e selecionada: %s"),
-        "message.justgashloot.configured": ("Loot Generator configured: %s", "Loot Generator configurado: %s"),
+        "message.justgashloot.configured": ("Machine configured: %s", "Máquina configurada: %s"),
         "message.justgashloot.unbound_player": ("Reinstall the Player Upgrade to associate it with its installer.", "Reinstale o Player Upgrade para associá-lo ao jogador que o instalar."),
     }
     translations.update({
+        "block.justgashloot.trial_simulator": ("Trial Simulator", "Simulador de Trial"),
+        "gui.justgashloot.keys": ("Keys", "Chaves"),
+        "gui.justgashloot.key_help": ("Consumes one matching key per cycle. Quantity adds rolls.", "Consome uma chave correspondente por ciclo. Quantity adiciona sorteios."),
+        "message.justgashloot.capture_progress": ("Learning %s: %s / %s distinct sources", "Aprendendo %s: %s / %s fontes distintas"),
+        "message.justgashloot.duplicate_source": ("Already recorded this source for %s: %s / %s", "Esta fonte de %s já foi registrada: %s / %s"),
+        "message.justgashloot.needs_simulator": ("Vault loot tables require a Trial Simulator and matching keys.", "Loot tables de vault precisam de um Trial Simulator e das chaves correspondentes."),
         "gui.justgashloot.void.title": ("Void Filter", "Filtro Void"),
         "gui.justgashloot.void.input": ("Search item or #tag", "Buscar item ou #tag"),
         "gui.justgashloot.void.add": ("Add", "Adicionar"),
@@ -163,10 +181,14 @@ def main():
         modern = module == "neoforge-26.1.2"
         write_json(resource / "data/justgashloot" / ("loot_tables" if module.startswith("forge-") else "loot_table") / "blocks/loot_generator.json", {
             "type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "justgashloot:loot_generator"}]}]})
+        write_json(resource / "data/justgashloot/loot_table/blocks/trial_simulator.json", {
+            "type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "justgashloot:trial_simulator"}]}]})
+        write_json(resource / "data/justgashloot/tags/item/trial_keys.json", {
+            "replace": False, "values": ["minecraft:trial_key", "minecraft:ominous_trial_key"]})
         if not modern:
             # The block can be collected with any pickaxe and also by hand in this initial version.
             write_json(resource / "data/minecraft/tags" / ("blocks" if module.startswith("forge-") else "block") / "mineable/pickaxe.json", {
-                "replace": False, "values": ["justgashloot:loot_generator"]})
+                "replace": False, "values": ["justgashloot:loot_generator", "justgashloot:trial_simulator"]})
 
 
 if __name__ == "__main__":

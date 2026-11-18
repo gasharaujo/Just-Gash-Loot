@@ -16,14 +16,31 @@ public final class Tablets {
     public static void capture(ServerPlayer player, Object target) {
         String id = LootRuntime.capture(target);
         if (id == null || LootRuntime.resolve(LootRuntime.level(player), id) == null) { message(player, "no_table"); return; }
-        library(player).capture(id); LibraryData.get(LootRuntime.level(player).getServer()).setDirty();
-        sync(player, false, "", 0); message(player, "captured", id);
+        String source;
+        if (target instanceof net.minecraft.world.level.block.entity.BlockEntity block)
+            source = LootRuntime.level(player).dimension().toString() + ":" + block.getBlockPos().asLong();
+        else if (target instanceof net.minecraft.world.entity.Entity entity) source = "entity:" + entity.getUUID();
+        else { message(player, "no_table"); return; }
+        String key = ""; int keyCount = 1;
+        if (target instanceof net.minecraft.world.level.block.entity.vault.VaultBlockEntity vault) {
+            var stack = vault.getConfig().keyItem();
+            if (stack.isEmpty()) { message(player, "no_table"); return; }
+            key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(); keyCount = stack.getCount();
+        }
+        int required = GenerationBalance.current.capturesRequired;
+        var capture = library(player).learn(id, source, key, keyCount, required);
+        LibraryData.get(LootRuntime.level(player).getServer()).setDirty();
+        sync(player, false, "", 0);
+        if (capture.learned()) message(player, "captured", id);
+        else message(player, capture.duplicate() ? "duplicate_source" : "capture_progress", id, capture.count(), required);
     }
     public static void configure(ServerPlayer player, LootEntity machine) {
         String id = library(player).active();
         if (id.isEmpty() || LootRuntime.resolve(LootRuntime.level(player), id) == null) { message(player, "no_active"); return; }
-        machine.setTable(id); message(player, "configured", id);
-        if (!machine.upgrades.getItem(4).isEmpty() && machine.memory.owner == null) message(player, "unbound_player");
+        String key = library(player).key(id);
+        if (!machine.isTrial() && !key.isEmpty()) { message(player, "needs_simulator"); return; }
+        machine.setTable(id, key, library(player).keyCount(id)); message(player, "configured", id);
+        if (!machine.isTrial() && !machine.upgrades.getItem(4).isEmpty() && machine.memory.owner == null) message(player, "unbound_player");
     }
     public static void action(ServerPlayer player, LibraryAction action) {
         if (!holding(player) || player.isSpectator()) return;

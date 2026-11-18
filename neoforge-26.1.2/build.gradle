@@ -87,3 +87,5 @@ if (project.hasProperty('voidVerification')) { neoForge.runs.client.systemProper
 if (project.hasProperty('sccJar')) { dependencies { runtimeOnly files(project.property('sccJar')) } }
 
 if (project.hasProperty('compatMods')) { dependencies { runtimeOnly fileTree(project.property('compatMods')) { include '*.jar' } } }
+
+if (project.hasProperty('trialVerification')) { neoForge.runs.client.systemProperty 'justgashloot.trialVerification', 'true' }

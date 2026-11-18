@@ -1,6 +1,6 @@
 package net.gasharaujo.justgashloot;
 
-/** Integer-only server clock. Resource access and loot rolls belong to the caller. */
+/** Server clock. Fractional accounting also supports custom, non-divisor cycle times. */
 public final class GenerationCycle {
     public static final int WORK = 2400;
     public static final int[] LAVA_TICKS = {800, 400, 200, 100, 60, 40};
@@ -15,36 +15,53 @@ public final class GenerationCycle {
         public int interval() { return 1 << energy; }
     }
     public interface Fuel {
+        // A zero fractional charge still requires an available source, unless its configured cost is zero.
         boolean takeEnergy(int amount);
         boolean takeLava(int amount);
     }
     public Settings settings;
     public int work, credit, lavaThirds;
     public boolean paidWithEnergy;
+    public transient boolean advanced;
+    GenerationBalance balance;
+    double workFraction, energyFraction, lavaFraction;
 
     /** Returns true exactly once for a completed cycle. No fuel means no progress. */
     public boolean tick(Settings installed, Fuel fuel) {
-        if (settings == null || work == 0 && credit == 0) settings = installed;
+        advanced = false;
+        if (settings == null || work == 0 && credit == 0) { settings = installed; balance = GenerationBalance.current; }
+        if (balance == null) { balance = GenerationBalance.current; lavaFraction = lavaThirds / 3.0; }
         if (credit == 0) {
-            int fe = 24000 / FE_TICKS[settings.speed];
-            if (fuel.takeEnergy(fe)) paidWithEnergy = true;
+            double feCharge = energyFraction + (double) balance.energyPerCycle / balance.feTicks[settings.speed];
+            int fe = (int) Math.floor(feCharge + 1e-9);
+            if (fuel.takeEnergy(fe)) { paidWithEnergy = true; energyFraction = Math.max(0, feCharge - fe); }
             else {
-                int thirds = lavaThirds + 2400 / LAVA_TICKS[settings.speed];
-                if (!fuel.takeLava(thirds / 3)) return false;
-                lavaThirds = thirds % 3;
+                double charge = lavaFraction + (double) balance.lavaPerCycle / balance.lavaTicks[settings.speed];
+                int amount = (int) Math.floor(charge + 1e-9);
+                if (!fuel.takeLava(amount)) return false;
+                lavaFraction = Math.max(0, charge - amount);
+                lavaThirds = (int) Math.round(lavaFraction * 3);
                 paidWithEnergy = false;
             }
-            credit = settings.interval();
+            credit = balance.intervals[settings.energy];
         }
         credit--;
-        work += WORK / (paidWithEnergy ? FE_TICKS[settings.speed] : LAVA_TICKS[settings.speed]);
+        advanced = true;
+        double step = workFraction + (double) WORK / (paidWithEnergy ? balance.feTicks[settings.speed] : balance.lavaTicks[settings.speed]);
+        int whole = (int) Math.floor(step + 1e-9);
+        workFraction = Math.max(0, step - whole); work += whole;
         if (work < WORK) return false;
         work -= WORK;
         return true;
     }
     /** Call after consuming this cycle's settings for the loot roll. */
     public void next(Settings installed) {
-        if (!installed.equals(settings)) { credit = 0; settings = installed; }
+        if (!installed.equals(settings) || !balance.sameRates(GenerationBalance.current)) {
+            credit = 0; settings = installed; balance = GenerationBalance.current;
+            energyFraction = lavaFraction = 0; lavaThirds = 0;
+        }
     }
-    public void reset() { work = credit = 0; settings = null; }
+    public int rolls() { return balance.rolls[settings.quantity]; }
+    public int luck() { return balance.luck[settings.quality]; }
+    public void reset() { work = credit = lavaThirds = 0; settings = null; balance = null; workFraction = energyFraction = lavaFraction = 0; }
 }

@@ -6,7 +6,8 @@ import java.util.UUID;
 /** Additive persistence: old machines simply have no generation data. */
 final class MachineMemory {
     private static final Gson JSON = new Gson();
-    String table = "", ownerName = "";
+    String table = "", ownerName = "", key = "";
+    int keyCount = 1;
     UUID owner;
     boolean paused;
     GenerationCycle cycle = new GenerationCycle();
@@ -20,11 +21,16 @@ final class MachineMemory {
             result.voidRules = VoidRules.restore(result.voidRules);
             if (result.table == null || result.table.length() > 256 || !LootRuntime.validId(result.table)) result.table = "";
             if (result.ownerName == null || result.ownerName.length() > 16) result.ownerName = "";
+            if (result.key == null || !LootRuntime.validId(result.key)) result.key = "";
+            result.keyCount = Math.max(1, Math.min(64, result.keyCount));
             if (result.cycle == null) result.cycle = new GenerationCycle();
             GenerationCycle c = result.cycle;
-            if (c.work < 0 || c.work >= GenerationCycle.WORK || c.credit < 0 || c.credit > 31 || c.lavaThirds < 0 || c.lavaThirds > 2
+            if (c.balance != null) c.balance = c.balance.validated();
+            if (c.work < 0 || c.work >= GenerationCycle.WORK || c.credit < 0 || c.credit > 65535 || c.lavaThirds < 0 || c.lavaThirds > 3
+                    || !validFraction(c.workFraction) || !validFraction(c.energyFraction) || !validFraction(c.lavaFraction)
                     || c.settings == null && c.credit != 0) result.cycle = new GenerationCycle();
             return result;
         } catch (RuntimeException error) { return new MachineMemory(); }
     }
+    private static boolean validFraction(double value) { return Double.isFinite(value) && value >= 0 && value < 1; }
 }

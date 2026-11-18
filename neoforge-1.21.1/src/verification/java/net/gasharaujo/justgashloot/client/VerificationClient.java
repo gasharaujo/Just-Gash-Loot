@@ -17,6 +17,7 @@ public final class VerificationClient {
             mc.createWorldOpenFlows().openWorld("JglGuiTest", () -> {});
         }
         if (mc.player == null || mc.level == null) return;
+        if (Boolean.getBoolean("justgashloot.trialVerification")) { VerificationTrialClient.tick(mc); return; }
         if (Boolean.getBoolean("justgashloot.voidVerification")) { VerificationVoidClient.tick(mc); return; }
         mc.getToasts().clear();
         mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);

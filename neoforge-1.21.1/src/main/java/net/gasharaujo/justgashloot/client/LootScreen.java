@@ -75,6 +75,7 @@ public final class LootScreen extends AbstractContainerScreen<LootMenu> {
         graphics.drawString(font, font.plainSubstrByWidth(title.getString(), 96), 8, 6, 0xFF404040, false);
         graphics.drawString(font, Component.translatable("gui.justgashloot.upgrades"), 8, 93, 0xFF404040, false);
         graphics.drawString(font, playerInventoryTitle, 8, 129, 0xFF404040, false);
+        if (menu.trial) graphics.drawString(font, Component.translatable("gui.justgashloot.keys"), 115, 93, 0xFF404040, false);
         for (int i = 0; i < 36; i++) count(graphics, menu.slots.get(i));
     }
 
@@ -95,6 +96,7 @@ public final class LootScreen extends AbstractContainerScreen<LootMenu> {
             result.add(Component.translatable("gui.justgashloot.count", java.text.NumberFormat.getIntegerInstance().format(menu.counts[hoveredSlot.index])));
             if (!LootKeys.DELETE_OUTPUT.isUnbound()) result.add(Component.translatable("gui.justgashloot.delete_hint", LootKeys.DELETE_OUTPUT.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.DARK_RED));
         }
+        if (menu.trial && hoveredSlot != null && hoveredSlot.index == 40) result.add(Component.translatable("gui.justgashloot.key_help"));
         return result;
     }
 }

@@ -14,15 +14,20 @@ public final class LootMenu extends VersionedMenu {
     public static final int WIDTH = 176, HEIGHT = 222;
     public static final int DELETE_OUTPUT_BASE = 1;
     public final LootEntity machine;
+    public final boolean trial;
     public final long[] counts = new long[36];
     public boolean paused;
     private final Inventory inventory;
     private long lastRevision = Long.MIN_VALUE;
 
     public LootMenu(int id, Inventory inventory) { this(id, inventory, null); }
+    public LootMenu(int id, Inventory inventory, boolean trial) { this(id, inventory, null, trial); }
     public LootMenu(int id, Inventory inventory, LootEntity machine) {
-        super(ModContent.MENU.get(), id);
-        this.machine = machine; this.inventory = inventory;
+        this(id, inventory, machine, machine != null && machine.isTrial());
+    }
+    private LootMenu(int id, Inventory inventory, LootEntity machine, boolean trial) {
+        super((trial ? ModContent.TRIAL_MENU : ModContent.MENU).get(), id);
+        this.machine = machine; this.inventory = inventory; this.trial = trial;
         addDataSlot(new net.minecraft.world.inventory.DataSlot() {
             @Override public int get() { return (machine == null ? paused : machine.paused()) ? 1 : 0; }
             @Override public void set(int value) { paused = value != 0; }
@@ -41,13 +46,14 @@ public final class LootMenu extends VersionedMenu {
             final int upgradeIndex = i;
             addSlot(new Slot(upgrades, i, xs[i], 104) {
                 @Override public boolean mayPlace(ItemStack stack) {
+                    if (trial && upgradeIndex == 4) return machine == null ? TrialKeys.accepts(stack) : machine.canInstall(upgradeIndex, stack);
                     if (!(stack.getItem() instanceof UpgradeItem upgrade)) return false;
                     if ((upgradeIndex == 4) != (upgrade.category == UpgradeItem.Category.PLAYER)) return false;
                     if (machine != null) return machine.canInstall(upgradeIndex, stack);
                     for (int j = 0; j < 5; j++) if (j != upgradeIndex && upgrades.getItem(j).getItem() instanceof UpgradeItem other && other.category == upgrade.category) return false;
                     return true;
                 }
-                @Override public int getMaxStackSize() { return 1; }
+                @Override public int getMaxStackSize() { return trial && upgradeIndex == 4 ? 64 : 1; }
             });
         }
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, 140 + row * 18));
@@ -135,6 +141,7 @@ public final class LootMenu extends VersionedMenu {
         ItemStack stack = slot.getItem(), original = stack.copy();
         boolean moved;
         if (index < PLAYER) moved = moveItemStackTo(stack, PLAYER, END, true);
+        else if (trial && TrialKeys.accepts(stack)) moved = moveItemStackTo(stack, 40, 41, false);
         else if (stack.getItem() instanceof UpgradeItem upgrade) {
             moved = upgrade.category == UpgradeItem.Category.PLAYER ? moveItemStackTo(stack, 40, 41, false) : moveItemStackTo(stack, 36, 40, false);
         } else moved = index < HOTBAR ? moveItemStackTo(stack, HOTBAR, END, false) : moveItemStackTo(stack, PLAYER, HOTBAR, false);
