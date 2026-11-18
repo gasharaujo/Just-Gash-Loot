@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 public final class LootMenu extends VersionedMenu {
     public static final int UPGRADES = 36, PLAYER = 41, HOTBAR = 68, END = 77;
     public static final int WIDTH = 176, HEIGHT = 222;
+    public static final int DELETE_OUTPUT_BASE = 1;
     public final LootEntity machine;
     public final long[] counts = new long[36];
     public boolean paused;
@@ -57,8 +58,11 @@ public final class LootMenu extends VersionedMenu {
                 && player.distanceToSqr(machine.getBlockPos().getX() + .5, machine.getBlockPos().getY() + .5, machine.getBlockPos().getZ() + .5) <= 64;
     }
     @Override public boolean clickMenuButton(Player player, int button) {
-        if (button != 0 || machine == null || !stillValid(player) || player.isSpectator()) return false;
-        machine.setPaused(!machine.paused());
+        if (machine == null || player.containerMenu != this || !stillValid(player) || player.isSpectator()) return false;
+        if (button == 0) machine.setPaused(!machine.paused());
+        else if (button >= DELETE_OUTPUT_BASE && button < DELETE_OUTPUT_BASE + UPGRADES) {
+            if (!machine.deleteOutput(button - DELETE_OUTPUT_BASE)) return false;
+        } else return false;
         broadcastChanges();
         return true;
     }

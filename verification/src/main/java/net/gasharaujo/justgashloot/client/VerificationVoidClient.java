@@ -6,6 +6,18 @@ import net.minecraft.client.gui.components.*;
 import net.minecraft.network.chat.Component;
 public final class VerificationVoidClient {
     private static int stage, ticks, wait;
+    private static com.mojang.blaze3d.platform.InputConstants.Key savedDeleteKey;
+    private static void hover(LootScreen screen, int slot) throws Exception {
+        var field = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("hoveredSlot");
+        field.setAccessible(true); field.set(screen, slot < 0 ? null : screen.getMenu().slots.get(slot));
+    }
+    private static boolean key(LootScreen screen, int code) throws Exception {
+        try { return (boolean) screen.getClass().getMethod("keyPressed", int.class, int.class, int.class).invoke(screen, code, 0, 0); }
+        catch (NoSuchMethodException modern) {
+            Class<?> type = Class.forName("net.minecraft.client.input.KeyEvent");
+            return (boolean) screen.getClass().getMethod("keyPressed", type).invoke(screen, type.getConstructor(int.class, int.class, int.class).newInstance(code, 0, 0));
+        }
+    }
     private static Object field(Object object, String name) throws Exception { var field = object.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(object); }
     private static FilterState state(FilterScreen screen) throws Exception { return (FilterState) field(screen, "state"); }
     private static EditBox input(FilterScreen screen) throws Exception { return (EditBox) field(screen, "input"); }
@@ -115,14 +127,33 @@ public final class VerificationVoidClient {
                 screen.onClose(); stage = 13; wait = 0;
             } else if (stage == 13) {
                 if (!(mc.screen instanceof LootScreen) || !(mc.player.containerMenu instanceof LootMenu)) throw new AssertionError("Returning from the filter lost the machine menu");
-                finish(mc, null); stage++;
+                if (java.util.Arrays.stream(mc.options.keyMappings).noneMatch(mapping -> mapping == LootKeys.DELETE_OUTPUT)
+                        || LootKeys.DELETE_OUTPUT.getDefaultKey().getValue() != 261) throw new AssertionError("Delete key was not registered in Controls");
+                savedDeleteKey = LootKeys.DELETE_OUTPUT.getKey();
+                LootKeys.DELETE_OUTPUT.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(261));
+                net.minecraft.client.KeyMapping.resetMapping();
+                hover((LootScreen) mc.screen, LootMenu.PLAYER); key((LootScreen) mc.screen, 261); stage = 60; wait = 0;
+            } else if (stage == 60 && mc.screen instanceof LootScreen screen) {
+                if (mc.player.getInventory().getItem(9).getCount() != 37 || screen.getMenu().counts[2] != Long.MAX_VALUE) throw new AssertionError("Delete changed player items or another output");
+                hover(screen, 2); if (!key(screen, 261)) throw new AssertionError("Delete was not handled over an output"); stage = 61; wait = 0;
+            } else if (stage == 61 && mc.screen instanceof LootScreen screen && screen.getMenu().counts[2] == 0) {
+                if (screen.getMenu().slots.get(2).hasItem()) throw new AssertionError("Deleted output icon remained visible");
+                LootKeys.DELETE_OUTPUT.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(259));
+                net.minecraft.client.KeyMapping.resetMapping(); hover(screen, 1); key(screen, 261); stage = 62; wait = 0;
+            } else if (stage == 62 && mc.screen instanceof LootScreen screen) {
+                if (screen.getMenu().counts[1] != 2_147_483_649L) throw new AssertionError("Previous Delete key still deletes after rebinding");
+                hover(screen, 1); if (!key(screen, 259)) throw new AssertionError("Rebound key was not handled"); stage = 63; wait = 0;
+            } else if (stage == 63 && mc.screen instanceof LootScreen screen && screen.getMenu().counts[1] == 0) {
+                if (screen.getMenu().counts[0] != 123456 || mc.player.getInventory().getItem(9).getCount() != 37) throw new AssertionError("Rebound delete changed neighboring stock or inventory");
+                capture(mc, "jgl-delete-output.png"); finish(mc, null); stage = 99;
             }
         } catch (Throwable error) { error.printStackTrace(); finish(mc, error); stage = 99; }
     }
     private static void finish(Minecraft mc, Throwable error) {
+        if (savedDeleteKey != null) { LootKeys.DELETE_OUTPUT.setKey(savedDeleteKey); net.minecraft.client.KeyMapping.resetMapping(); }
         var result = new com.google.gson.JsonObject(); result.addProperty("passed", error == null); result.addProperty("stage", stage);
         if (error != null) result.addProperty("failure", error.toString());
-        else for (String check : List.of("powerPauseResumeSync", "inventoryHitboxes36", "inventoryShiftClick", "inventoryPreserved", "unorderedTagSearch", "voidTextButton", "itemAutocomplete", "tagAutocomplete", "serverValidation", "addRemoveRules", "wrongMenuRejected", "nativePersistence", "scale2", "scale3", "compact320", "returnToMachine")) result.addProperty(check, true);
+        else for (String check : List.of("deleteKeyRegistered", "deleteHoveredOutput", "deleteLongMaximumSync", "deleteProtectsPlayerInventory", "deleteKeyRebinding", "powerPauseResumeSync", "inventoryHitboxes36", "inventoryShiftClick", "inventoryPreserved", "unorderedTagSearch", "voidTextButton", "itemAutocomplete", "tagAutocomplete", "serverValidation", "addRemoveRules", "wrongMenuRejected", "nativePersistence", "scale2", "scale3", "compact320", "returnToMachine")) result.addProperty(check, true);
         try { java.nio.file.Files.writeString(java.nio.file.Path.of("void-ui-results.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(result) + "\n"); }
         catch (java.io.IOException failure) { throw new RuntimeException(failure); }
         System.out.println("JGL_VOID_UI " + (error == null ? "PASS" : "FAIL") + " stage=" + stage); mc.stop();

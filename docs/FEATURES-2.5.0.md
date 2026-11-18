@@ -2,6 +2,11 @@
 
 ## Mudanças
 
+- Delete sobre um slot de saída exclui permanentemente todo o estoque daquele
+  slot, inclusive grandes contagens. A tecla é configurável em
+  **Opções → Controles → Just Gash Loot**, com a configuração atual no tooltip.
+  A exclusão é validada no servidor, sincronizada com os jogadores com a GUI aberta e
+  salva no mundo. Upgrades, outros slots e inventário do jogador são preservados.
 - Botão ON/OFF ao lado de Void, sincronizado pelo menu vanilla e validado no servidor.
   OFF preserva o ciclo parcial, os créditos, o combustível e o estoque. A pausa é
   salva junto com os dados da máquina e também suspende o envio automático ao SCC.
@@ -42,9 +47,9 @@ buscas por trechos, retorno à máquina e os layouts em diferentes escalas.
 
 | Ambiente | Servidor, sem mods opcionais | Cliente com IPN |
 | --- | --- | --- |
-| Forge 1.20.1 | 188 verificações aprovadas | IPN 1.10.20, aprovado |
-| NeoForge 1.21.1 | 168 verificações aprovadas | IPN 2.2.5, aprovado |
-| NeoForge 26.1.2 | 183 verificações aprovadas | IPN 2.3.8 + Mouse Tweaks 2.31, aprovado |
+| Forge 1.20.1 | 204 verificações aprovadas | IPN 1.10.20, aprovado |
+| NeoForge 1.21.1 | 184 verificações aprovadas | IPN 2.2.5, aprovado |
+| NeoForge 26.1.2 | 199 verificações aprovadas | IPN 2.3.8 + Mouse Tweaks 2.31, aprovado |
 
 As 19.235 verificações de lógica também passaram. O cliente 26.1.2 repetiu a
 suíte sem mods opcionais e passou. Em 1.21.1, a automação aguarda a tela de título
@@ -58,6 +63,8 @@ Os clientes de verificação usam volume mestre zero durante os testes automáti
 ![Filtro em 320 × 240](screenshots/2.5.0/filter-compact.png)
 
 ![Máquina pausada](screenshots/2.5.0/paused.png)
+
+![Slots apagados com a tecla configurada](screenshots/2.5.0/delete-output.png)
 
 Os três JARs de distribuição ficam em `artifacts/`, com SHA-256 no arquivo
 `artifacts/SHA256SUMS.txt`. As versões anteriores nas instâncias de teste são

@@ -4,33 +4,39 @@
   "passed": true,
   "modules": {
     "forge-1.20.1": {
-      "serverChecks": 188,
+      "serverChecks": 204,
       "clientPassed": true,
       "ipnVersion": "1.10.20",
       "ipnIgnored": true,
-      "optionalModsRequired": false
+      "optionalModsRequired": false,
+      "deleteKeyRebinding": true,
+      "deleteWholeOutput": true
     },
     "neoforge-1.21.1": {
-      "serverChecks": 168,
+      "serverChecks": 184,
       "clientPassed": true,
       "ipnVersion": "2.2.5",
       "ipnIgnored": true,
-      "optionalModsRequired": false
+      "optionalModsRequired": false,
+      "deleteKeyRebinding": true,
+      "deleteWholeOutput": true
     },
     "neoforge-26.1.2": {
-      "serverChecks": 183,
+      "serverChecks": 199,
       "clientPassed": true,
       "ipnVersion": "2.3.8",
       "ipnIgnored": true,
       "optionalModsRequired": false,
+      "deleteKeyRebinding": true,
+      "deleteWholeOutput": true,
       "mouseTweaksVersion": "2.31"
     }
   },
   "core": {
+    "checks": 19235,
     "passed": true,
     "generationChecks": 4196,
-    "voidChecks": 21,
-    "checks": 19235,
-    "storageChecks": 15018
+    "storageChecks": 15018,
+    "voidChecks": 21
   }
 }

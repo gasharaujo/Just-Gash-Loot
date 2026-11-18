@@ -38,6 +38,21 @@ public final class LootScreen extends AbstractContainerScreen<LootMenu> {
     @Override public void render(GuiGraphics graphics, int x, int y, float partial) {
         renderBackground(graphics, x, y, partial); super.render(graphics, x, y, partial); renderTooltip(graphics, x, y);
     }
+    private boolean deleteOutput(Slot slot) {
+        if (slot == null || slot.index < 0 || slot.index >= LootMenu.UPGRADES || !slot.hasItem()
+                || minecraft.player == null || minecraft.player.isSpectator() || minecraft.gameMode == null) return false;
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, LootMenu.DELETE_OUTPUT_BASE + slot.index);
+        return true;
+    }
+    @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (LootKeys.matchesKeyboard(key, scanCode) && deleteOutput(hoveredSlot)) return true;
+        return super.keyPressed(key, scanCode, modifiers);
+    }
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (LootKeys.matchesMouse(button)) for (Slot slot : menu.slots)
+            if (isHovering(slot.x, slot.y, 16, 16, x, y) && deleteOutput(slot)) return true;
+        return super.mouseClicked(x, y, button);
+    }
     private Component powerLabel() {
         return Component.literal(menu.paused ? "OFF" : "ON").withStyle(menu.paused ? net.minecraft.ChatFormatting.DARK_RED : net.minecraft.ChatFormatting.DARK_GREEN);
     }
@@ -76,7 +91,10 @@ public final class LootScreen extends AbstractContainerScreen<LootMenu> {
     }
     @Override protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
         List<Component> result = new ArrayList<>(super.getTooltipFromContainerItem(stack));
-        if (hoveredSlot != null && hoveredSlot.index < 36) result.add(Component.translatable("gui.justgashloot.count", java.text.NumberFormat.getIntegerInstance().format(menu.counts[hoveredSlot.index])));
+        if (hoveredSlot != null && hoveredSlot.index < LootMenu.UPGRADES) {
+            result.add(Component.translatable("gui.justgashloot.count", java.text.NumberFormat.getIntegerInstance().format(menu.counts[hoveredSlot.index])));
+            if (!LootKeys.DELETE_OUTPUT.isUnbound()) result.add(Component.translatable("gui.justgashloot.delete_hint", LootKeys.DELETE_OUTPUT.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.DARK_RED));
+        }
         return result;
     }
 }

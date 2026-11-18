@@ -1,6 +1,11 @@
 {
   "passed": true,
-  "stage": 13,
+  "stage": 63,
+  "deleteKeyRegistered": true,
+  "deleteHoveredOutput": true,
+  "deleteLongMaximumSync": true,
+  "deleteProtectsPlayerInventory": true,
+  "deleteKeyRebinding": true,
   "powerPauseResumeSync": true,
   "inventoryHitboxes36": true,
   "inventoryShiftClick": true,
