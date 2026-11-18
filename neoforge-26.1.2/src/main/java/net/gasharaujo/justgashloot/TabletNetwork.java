@@ -5,7 +5,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public final class TabletNetwork {
     public static void register(net.neoforged.bus.api.IEventBus bus) {
         bus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) -> {
-            var registrar = event.registrar("2");
+            var registrar = event.registrar("3");
             registrar.playToClient(State.TYPE, State.CODEC, (payload, context) -> context.enqueueWork(() -> net.gasharaujo.justgashloot.client.TabletClient.receive(payload.value())));
             registrar.playToServer(Action.TYPE, Action.CODEC, (payload, context) -> context.enqueueWork(() -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) Tablets.action(player, payload.value());

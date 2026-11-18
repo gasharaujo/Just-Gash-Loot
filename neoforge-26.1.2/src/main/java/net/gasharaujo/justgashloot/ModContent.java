@@ -16,10 +16,13 @@ public final class ModContent {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, "justgashloot");
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "justgashloot");
     public static final Supplier<LootBlock> BLOCK = BLOCKS.register("loot_generator", () -> new LootBlock(BlockBehaviour.Properties.of().strength(3.0F, 6.0F) .setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("justgashloot", "loot_generator")))));
-    public static final Supplier<BlockEntityType<LootEntity>> ENTITY = ENTITIES.register("loot_generator", () -> new BlockEntityType<>(LootEntity::new, BLOCK.get()));
+    public static final Supplier<TrialBlock> TRIAL_BLOCK = BLOCKS.register("trial_simulator", () -> new TrialBlock(BlockBehaviour.Properties.of().noOcclusion().strength(3.0F, 6.0F) .setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath("justgashloot", "trial_simulator")))));
+    public static final Supplier<BlockEntityType<LootEntity>> ENTITY = ENTITIES.register("loot_generator", () -> new BlockEntityType<>(LootEntity::new, BLOCK.get(), TRIAL_BLOCK.get()));
     public static final Supplier<MenuType<LootMenu>> MENU = MENUS.register("loot_generator", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inventory, data) -> new LootMenu(id, inventory)));
+    public static final Supplier<MenuType<LootMenu>> TRIAL_MENU = MENUS.register("trial_simulator", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inventory, data) -> new LootMenu(id, inventory, true)));
     public static final List<Supplier<? extends Item>> ALL_ITEMS = new ArrayList<>();
     static {
+        item("trial_simulator", () -> new BlockItem(TRIAL_BLOCK.get(), props("trial_simulator")));
         item("loot_generator", () -> new BlockItem(BLOCK.get(), props("loot_generator")));
         item("upgrade_base", () -> new Item(props("upgrade_base")));
         item("loot_tablet", () -> new TabletItem(props("loot_tablet")));

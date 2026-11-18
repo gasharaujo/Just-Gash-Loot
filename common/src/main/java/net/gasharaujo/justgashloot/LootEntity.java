@@ -19,17 +19,17 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
     public final SimpleContainer upgrades = new SimpleContainer(5) {
         @Override public boolean canPlaceItem(int index, ItemStack stack) { return canInstall(index, stack); }
         @Override public void setItem(int index, ItemStack stack) {
-            if (stack.isEmpty() || canInstall(index, stack)) {
+            if (loadingInputs || stack.isEmpty() || canInstall(index, stack)) {
                 if (index == 4) playerSlotRevision++;
-                super.setItem(index, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+                super.setItem(index, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(Math.min(stack.getCount(), inputLimit(index))));
             }
         }
         @Override public void setChanged() {
             super.setChanged();
-            if (getItem(4).isEmpty() && memory != null && memory.owner != null) clearOwner();
+            if (!loadingInputs && getItem(4).isEmpty() && memory != null && memory.owner != null) clearOwner();
             LootEntity.this.setChanged();
         }
-        @Override public int getMaxStackSize() { return 1; }
+        @Override public int getMaxStackSize() { return isTrial() ? 64 : 1; }
     };
     int lava, energy;
     long revision;
@@ -38,10 +38,13 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
     private transient Object failedTable;
     private transient net.minecraft.server.level.ServerPlayer simulatedPlayer;
     private boolean contentsDropped;
+    private boolean loadingInputs;
     private UUID warnedPlayer;
     private long warningTick = Long.MIN_VALUE;
 
     public LootEntity(BlockPos pos, BlockState state) { super(pos, state); }
+    public boolean isTrial() { return getBlockState().getBlock() instanceof TrialBlock; }
+    int inputLimit(int slot) { return isTrial() && slot == 4 ? 64 : 1; }
     @Override public void setChanged() { revision++; super.setChanged(); }
     public long count(int slot) { return outputs.count(slot); }
     public ItemStack template(int slot) {
@@ -83,18 +86,23 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
     }
     public boolean paused() { return memory.paused; }
     public void setPaused(boolean paused) {
-        if (memory.paused != paused) { memory.paused = paused; setChanged(); }
+        if (memory.paused != paused) { memory.paused = paused; if (paused) operating(false); setChanged(); }
     }
     public List<String> voidRules() { return List.copyOf(memory.voidRules); }
     public void setVoidRules(List<String> rules) { memory.voidRules = VoidRules.restore(rules); setChanged(); }
     public String ownerName() { return memory.owner == null ? "" : memory.ownerName; }
     public void setTable(String id) {
+        setTable(id, TrialKeys.vanillaRequirement(id), 1);
+    }
+    public void setTable(String id, String key, int keyCount) {
         if (!LootRuntime.validId(id)) throw new IllegalArgumentException("Invalid loot table ID");
-        if (!id.equals(memory.table) || failedTable != null) {
-            memory.table = id; memory.cycle.reset(); failedTable = null; setChanged();
+        if (!id.equals(memory.table) || !key.equals(memory.key) || keyCount != memory.keyCount || failedTable != null) {
+            memory.table = id; memory.key = key; memory.keyCount = keyCount;
+            memory.cycle.reset(); failedTable = null; operating(false); setChanged();
         }
     }
     void bindInstaller(Player player, long previousSlotRevision) {
+        if (isTrial()) return;
         if (playerSlotRevision != previousSlotRevision && !upgrades.getItem(4).isEmpty()) {
             if (!player.getUUID().equals(memory.owner)) { memory.cycle.reset(); simulatedPlayer = null; }
             memory.owner = player.getUUID(); memory.ownerName = LootRuntime.playerName(player);
@@ -111,6 +119,7 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
         return new GenerationCycle.Settings(tiers[0], tiers[1], tiers[2], tiers[3]);
     }
     net.minecraft.server.level.ServerPlayer playerContext(net.minecraft.server.level.ServerLevel server) {
+        if (isTrial()) return null;
         if (upgrades.getItem(4).isEmpty() || memory.owner == null) return null;
         var online = server.getServer().getPlayerList().getPlayer(memory.owner);
         if (online != null) return online;
@@ -120,37 +129,52 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
     }
     public void serverTick() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
-        if (memory.paused) return;
-        try { SccBridge.flush(this); }
-        catch (RuntimeException error) { super.setChanged(); return; }
-        if (memory.table.isEmpty()) return;
-        var table = LootRuntime.resolve(server, memory.table);
-        if (table == null || table == failedTable) return;
-        boolean playerUpgrade = !upgrades.getItem(4).isEmpty();
-        if (playerUpgrade && memory.owner == null) return;
+        boolean working = false;
         try {
-            boolean completed = memory.cycle.tick(settings(), new GenerationCycle.Fuel() {
-                public boolean takeEnergy(int amount) { if (energy < amount) return false; energy -= amount; return true; }
-                public boolean takeLava(int amount) { if (lava < amount) return false; lava -= amount; return true; }
-            });
-            // Persist the clock without invalidating the inventory's network revision.
-            super.setChanged();
-            if (!completed) return;
-            var config = memory.cycle.settings;
-            net.minecraft.server.level.ServerPlayer context = playerContext(server);
-            List<ItemStack> results = new ArrayList<>();
-            for (int i = 0; i < GenerationCycle.ROLLS[config.quantity()]; i++)
-                results.addAll(LootRuntime.roll(server, worldPosition, table, context, GenerationCycle.LUCK[config.quality()]));
-            for (ItemStack stack : results) if (!stack.isEmpty()) addGeneratedLoot(stack, stack.getCount());
-            memory.cycle.next(settings());
-        } catch (RuntimeException error) {
-            failedTable = table; memory.cycle.reset(); super.setChanged();
-            com.mojang.logging.LogUtils.getLogger().error("Loot Generator at {} paused while rolling {}", worldPosition, memory.table, error);
-        }
+            if (memory.paused) return;
+            try { SccBridge.flush(this); }
+            catch (RuntimeException error) { super.setChanged(); return; }
+            if (memory.table.isEmpty()) return;
+            var table = LootRuntime.resolve(server, memory.table);
+            if (table == null || table == failedTable) return;
+            if (isTrial() && !TrialKeys.matches(upgrades.getItem(4), memory.key, memory.keyCount)) return;
+            if (!isTrial() && !memory.key.isEmpty()) return;
+            boolean playerUpgrade = !isTrial() && !upgrades.getItem(4).isEmpty();
+            if (playerUpgrade && memory.owner == null) return;
+            try {
+                boolean completed = memory.cycle.tick(settings(), new GenerationCycle.Fuel() {
+                    public boolean takeEnergy(int amount) { if (energy < amount || energy == 0 && memory.cycle.balance.energyPerCycle > 0) return false; energy -= amount; return true; }
+                    public boolean takeLava(int amount) { if (lava < amount || lava == 0 && memory.cycle.balance.lavaPerCycle > 0) return false; lava -= amount; return true; }
+                });
+                // A starved clock returns without any work, including a missing fractional payment.
+                working = memory.cycle.advanced;
+                // Persist the clock without invalidating the inventory's network revision.
+                super.setChanged();
+                if (!completed) return;
+                net.minecraft.server.level.ServerPlayer context = playerContext(server);
+                List<ItemStack> results = new ArrayList<>();
+                for (int i = 0; i < memory.cycle.rolls(); i++)
+                    results.addAll(isTrial() ? LootRuntime.rollTrial(server, worldPosition, table, upgrades.getItem(4), memory.cycle.luck())
+                            : LootRuntime.roll(server, worldPosition, table, context, memory.cycle.luck()));
+                if (isTrial()) upgrades.removeItem(4, memory.keyCount);
+                for (ItemStack stack : results) if (!stack.isEmpty()) addGeneratedLoot(stack, stack.getCount());
+                memory.cycle.next(settings());
+            } catch (RuntimeException error) {
+                working = false; failedTable = table; memory.cycle.reset(); super.setChanged();
+                com.mojang.logging.LogUtils.getLogger().error("{} at {} paused while rolling {}", isTrial() ? "Trial Simulator" : "Loot Generator", worldPosition, memory.table, error);
+            }
+        } finally { operating(working); }
+    }
+    private void operating(boolean value) {
+        if (!isTrial() || level == null || Platform.clientSide(level)) return;
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof TrialBlock && state.getValue(TrialBlock.OPERATING) != value)
+            level.setBlock(worldPosition, state.setValue(TrialBlock.OPERATING, value), 3);
     }
     public boolean canInstall(int slot, ItemStack stack) {
         if (slot < 0 || slot >= 5) return false;
         if (stack.isEmpty()) return true;
+        if (isTrial() && slot == 4) return TrialKeys.accepts(stack) || TrialKeys.matches(stack, memory.key, 1);
         if (!(stack.getItem() instanceof UpgradeItem upgrade)) return false;
         if ((slot == 4) != (upgrade.category == UpgradeItem.Category.PLAYER)) return false;
         for (int i = 0; i < 5; i++) {
@@ -199,21 +223,24 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
     }
     List<StoredLoot> savedUpgrades() {
         List<StoredLoot> saved = new ArrayList<>();
-        for (int i = 0; i < 5; i++) if (!upgrades.getItem(i).isEmpty()) saved.add(new StoredLoot(i, upgrades.getItem(i).copyWithCount(1), 1));
+        for (int i = 0; i < 5; i++) if (!upgrades.getItem(i).isEmpty()) saved.add(new StoredLoot(i, upgrades.getItem(i).copy(), upgrades.getItem(i).getCount()));
         return saved;
     }
     void loadUpgrades(List<StoredLoot> saved) {
-        upgrades.clearContent();
-        for (StoredLoot entry : saved) if (entry.slot() < 5 && !entry.item().isEmpty()) upgrades.setItem(entry.slot(), entry.item());
+        loadingInputs = true;
+        try {
+            upgrades.clearContent();
+            for (StoredLoot entry : saved) if (entry.slot() < 5 && !entry.item().isEmpty()) upgrades.setItem(entry.slot(), entry.item());
+        } finally { loadingInputs = false; }
         sanitizeUpgrades();
     }
     void sanitizeUpgrades() {
         for (int i = 0; i < 5; i++) {
             ItemStack stack = upgrades.getItem(i);
             if (!stack.isEmpty() && !canInstall(i, stack)) upgrades.removeItemNoUpdate(i);
-            else if (!stack.isEmpty()) stack.setCount(1);
+            else if (!stack.isEmpty()) stack.setCount(Math.min(stack.getCount(), inputLimit(i)));
         }
     }
-    @Override public Component getDisplayName() { return Component.translatable("block.justgashloot.loot_generator"); }
+    @Override public Component getDisplayName() { return Component.translatable(isTrial() ? "block.justgashloot.trial_simulator" : "block.justgashloot.loot_generator"); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new LootMenu(id, inventory, this); }
 }

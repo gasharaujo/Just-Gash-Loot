@@ -1,6 +1,6 @@
 # Just Gash Loot
 
-Mod de Minecraft por **Gasharaujo**, versão **2.5.0**. **All Rights Reserved**.
+Mod de Minecraft por **Gasharaujo**, versão **3.0.0**. **All Rights Reserved**.
 
 O Loot Generator reproduz loot tables capturadas com o Loot Tablet, usando FE ou lava.
 Possui armazenamento de grandes contagens e upgrades de economia, velocidade, quantidade,
@@ -12,15 +12,15 @@ Instale o mesmo JAR no cliente e no servidor, escolhendo a versão correspondent
 
 | Minecraft | Loader de referência | Arquivo em `artifacts/` |
 | --- | --- | --- |
-| 1.20.1 | Forge 47.4.10 | `justgashloot-forge-1.20.1-2.5.0.jar` |
-| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-2.5.0.jar` |
-| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-2.5.0.jar` |
+| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-3.0.0.jar` |
+| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-3.0.0.jar` |
 
-Jade e Lootr são opcionais. Referências de integração, na mesma ordem:
+A versão 1.20.1 permanece na 2.5.0 e não faz parte do desenvolvimento da 3.0.
+
+Jade, Lootr e SCC são opcionais. Referências de integração:
 
 | Minecraft | Jade | Lootr |
 | --- | --- | --- |
-| 1.20.1 | 11.13.3 | 0.7.35.94 |
 | 1.21.1 | 15.10.6 | 1.11.38.127 |
 | 26.1.2 | 26.1.12 | 1.23.38.123 |
 
@@ -30,9 +30,11 @@ retirado e reinstalado para registrar seu instalador.
 
 ## Loot Tablet
 
-1. Use botão direito em um recipiente com uma loot table para salvar e ativar a tabela.
+1. Use botão direito em um recipiente ou vault com uma loot table para aprender e ativar a tabela.
+   O padrão é uma captura; a config pode exigir mais fontes distintas.
 2. Use Shift + botão direito para abrir a coleção pessoal, buscar por ID e selecionar outra tabela.
-3. Use botão direito no Loot Generator para aplicar a tabela ativa ao bloco.
+3. Use botão direito no Loot Generator ou Trial Simulator para aplicar a tabela ativa ao bloco.
+   Recompensas de vault exigem o Trial Simulator e as chaves correspondentes.
 
 Todos os tablets de um jogador compartilham sua coleção e seleção neste mundo.
 Morrer, reconectar ou trocar de dimensão não apaga a coleção. A seleção aparece
@@ -49,6 +51,26 @@ compatíveis. **Só tabelas reais são copiadas**. Conteúdos fixos por jogador 
 auxiliares vazias, inclusive as usadas por certos item frames, são recusados com aviso.
 Drops de mobs não são capturados. Tabelas indisponíveis continuam na coleção, mas
 não podem ser aplicadas até voltarem a existir.
+
+## Configuração e Trial Simulator
+
+A 3.0 adiciona `config/justgashloot-server.toml`, com consumo de FE/lava,
+rate de cada categoria e nível de upgrade e `tablet.capturesRequired` (padrão 1).
+Capturas repetidas na mesma fonte não contam novamente. Progresso e coleções
+existentes são preservados. Os valores de geração abaixo são os padrões da config.
+
+O **Trial Simulator** usa a tabela selecionada no tablet e mantém a GUI e as regras
+do gerador. O quinto slot recebe chaves em vez de Player Upgrade: cada ciclo
+concluído consome uma chave, e Quantity multiplica os sorteios daquele ciclo.
+Vault normal exige Trial Key; ominoso exige Ominous Trial Key. Sua receita é
+`KLK`, com Loot Generator no centro e qualquer Trial Key em cada lado.
+
+O bloco usa as laterais do vault e topo/fundo da smithing table. Fica cinza parado
+e usa o visual ominoso azul com fogo azul quando trabalha. Jade, Lootr, SCC,
+Inventory Profiles Next e Mouse Tweaks continuam opcionais, sem versão máxima
+nas dependências. Apenas Minecraft mantém seu limite de versão.
+
+Consulte os campos da config e as regras completas em [FEATURES-3.0.0](docs/FEATURES-3.0.0.md).
 
 ## Geração e upgrades
 
@@ -153,7 +175,7 @@ ponte entre redes SCC separadas.
 - 36 saídas em grade 9×4, exclusivamente para retirada.
 - Cada saída guarda um tipo de item com seus dados e até `9.223.372.036.854.775.807` unidades.
 - Quatro slots recebem Energy, Speed, Quantity e Quality em qualquer ordem, sem repetir categoria.
-- O quinto recebe exclusivamente Player. Cada upgrade empilha uma unidade.
+- No gerador, o quinto recebe exclusivamente Player; no simulator, recebe chaves. Cada upgrade empilha uma unidade.
 - Esquerdo retira uma pilha normal; direito retira uma unidade; Shift preenche o espaço disponível no inventário.
 - A GUI mostra contagens abreviadas e o tooltip mostra o valor completo.
 - Com o mouse sobre uma saída, **Delete** exclui permanentemente todo o estoque
@@ -181,6 +203,7 @@ Todas produzem uma unidade e consomem os ingredientes da matriz:
 | --- | --- | --- |
 | Loot Tablet | `nnn / cac / nnn` | `n`: pepita de ferro; `c`: painel de vidro ciano; `a`: painel de vidro azul-claro |
 | Loot Generator | `frf / btb / frf` | `f`: barra de ferro; `r`: redstone; `b`: baú; `t`: Loot Tablet |
+| Trial Simulator | `KLK` | `K`: Trial Key normal ou ominosa; `L`: Loot Generator |
 | Upgrade Base | `nMn / MUM / nMn` | `n`: pepita de ferro; `M`: ardósia polida; `U`: bloco de redstone |
 | Upgrades | `nMn / MUM / nMn` | Regras abaixo |
 
@@ -207,7 +230,7 @@ recolhido fica vazio.
 
 ## Desenvolvimento e verificação
 
-Os projetos usam JDK 17, 21 e 25. Código comum mantém armazenamento e regras;
+Os projetos ativos usam JDK 21 e 25. Código comum mantém armazenamento e regras;
 adaptadores por versão cobrem APIs do Minecraft e dos loaders.
 
 ```powershell
@@ -216,7 +239,7 @@ python .\tools\generate_resources.py
 .\tools\build.ps1 -Offline -Install
 ```
 
-`-Install` copia os JARs para as instâncias CurseForge `20.1`, `21` e `26.1.2`,
+`-Install` copia os JARs para as instâncias CurseForge `21` e `26.1.2`,
 desativando versões anteriores do mod. Os originais gráficos permanecem em `assets/`.
 
 Para testes, em cada módulo com o JDK correspondente:
@@ -228,13 +251,16 @@ Para testes, em cada módulo com o JDK correspondente:
 Use diretório isolado e aceite o EULA do Minecraft nele. Para verificar a coleção
 salva por uma execução anterior, acrescente `-PexpectLibrary`. Nos NeoForge, carregue
 Jade e Lootr usando `-PjadeJar=C:\caminho\Jade.jar` e `-PlootrJar=C:\caminho\Lootr.jar`.
-No Forge, use `-PjadeRuntime` e `-PlootrRuntime`; as versões de referência são fixas.
+Para SCC, acrescente `-PsccJar=C:\caminho\scc.jar`.
 
-O teste de cliente usa `-Pverification -PuiVerification runClient`, com um mundo
-`JglGuiTest` previamente criado em `build/ui-client/saves/`. Testa capturas, busca,
-paginação, seleção e configuração por pacotes reais. Comandos, classes e loot tables
+O teste de cliente da 3.0 usa `-Pverification -PuiVerification -PtrialVerification runClient`, com um mundo
+`JglGuiTest` previamente criado em `build/ui-client/saves/`. Testa aprendizagem por
+fontes distintas, configuração pelo tablet, GUI, chaves e pausa por pacotes reais.
+Sem `-PtrialVerification`, a suíte anterior testa busca, paginação e seleção.
+Comandos, classes e loot tables
 de verificação são excluídos dos JARs de distribuição.
 
+As mudanças da 3.0.0 estão em [docs/FEATURES-3.0.0.md](docs/FEATURES-3.0.0.md).
 As mudanças da 2.5.0 estão em [docs/FEATURES-2.5.0.md](docs/FEATURES-2.5.0.md).
 A correção da 2.1.1 está em [docs/FIX-2.1.1.md](docs/FIX-2.1.1.md).
 As funcionalidades da 2.1.0 estão em [docs/FEATURES-2.1.0.md](docs/FEATURES-2.1.0.md).

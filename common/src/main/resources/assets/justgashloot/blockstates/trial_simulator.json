@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "operating=false": {
+      "model": "justgashloot:block/trial_simulator"
+    },
+    "operating=true": {
+      "model": "justgashloot:block/trial_simulator_operating"
+    }
+  }
+}

@@ -96,6 +96,7 @@ public final class LootScreen extends AbstractContainerScreen<LootMenu> {
             result.add(Component.translatable("gui.justgashloot.count", java.text.NumberFormat.getIntegerInstance().format(menu.counts[hoveredSlot.index])));
             if (!LootKeys.DELETE_OUTPUT.isUnbound()) result.add(Component.translatable("gui.justgashloot.delete_hint", LootKeys.DELETE_OUTPUT.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.DARK_RED));
         }
+        if (menu.trial && hoveredSlot != null && hoveredSlot.index == 40) result.add(Component.translatable("gui.justgashloot.key_help"));
         return result;
     }
 }

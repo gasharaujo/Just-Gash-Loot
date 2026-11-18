@@ -8,6 +8,7 @@ import net.minecraft.world.item.Items;
 
 public final class VerificationScene {
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        VerificationTrialScene.commands(dispatcher);
         dispatcher.register(Commands.literal("jglvoidassert").executes(context -> VerificationVoid.assertClient(context.getSource().getPlayerOrException())));
         dispatcher.register(Commands.literal("jgluitest").executes(context -> {
             var player = context.getSource().getPlayerOrException();

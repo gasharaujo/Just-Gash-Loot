@@ -27,12 +27,17 @@ public final class LootRuntime {
         if (player != null) params.withParameter(LootContextParams.THIS_ENTITY, player);
         return table.getRandomItems(params.create(LootContextParamSets.CHEST));
     }
+    public static List<ItemStack> rollTrial(ServerLevel level, BlockPos pos, LootTable table, ItemStack key, int luck) {
+        LootParams.Builder params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withLuck(luck);
+        return table.getRandomItems(params.create(LootContextParamSets.VAULT));
+    }
     public static ServerPlayer simulate(ServerLevel level, UUID uuid, String name) {
         // A private instance avoids sharing mutable fake-player equipment with other machines or mods.
         return new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(uuid, name));
     }
     public static String capture(Object target) {
         if (target == null) return null;
+        if (target instanceof net.minecraft.world.level.block.entity.vault.VaultBlockEntity vault) return vault.getConfig().lootTable().location().toString();
         // Lootr's public provider names differ between 1.20, 1.21 and 26.1.
         for (String method : List.of("getDataLootTable", "getInfoLootTable", "getTable")) {
             try {

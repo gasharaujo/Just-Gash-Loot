@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "justgashloot:loot_generator"
+    "justgashloot:loot_generator",
+    "justgashloot:trial_simulator"
   ]
 }

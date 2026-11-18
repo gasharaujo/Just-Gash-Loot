@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "artifacts": [
+    {
+      "module": "neoforge-1.21.1",
+      "jar": "justgashloot-neoforge-1.21.1-3.0.0.jar",
+      "sha256": "c7f0f04d8404a0a5f84a96923fa7e6b3d04e8344cb2e71c1cfb5a1a4540ee82c",
+      "bytes": 1564802,
+      "installed": true,
+      "optionalIntegrations": true,
+      "maximumVersionOnlyOnMinecraft": true,
+      "verificationExcluded": true,
+      "javaClassMajor": 65
+    },
+    {
+      "module": "neoforge-26.1.2",
+      "jar": "justgashloot-neoforge-26.1.2-3.0.0.jar",
+      "sha256": "e8144e37bc42f53e672d230f19f08a1f359f827fc7bad7da508e1fabdc815eaf",
+      "bytes": 1575336,
+      "installed": true,
+      "optionalIntegrations": true,
+      "maximumVersionOnlyOnMinecraft": true,
+      "verificationExcluded": true,
+      "javaClassMajor": 69
+    }
+  ]
+}

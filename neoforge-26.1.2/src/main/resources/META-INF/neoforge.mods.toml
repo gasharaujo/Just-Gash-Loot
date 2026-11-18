@@ -8,7 +8,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 displayURL="https://github.com/gasharaujo/Just-Gash-Loot"
-description='''Capture loot tables with the Loot Tablet and generate their items using FE or lava. Bulk storage, five upgrade slots and optional Jade/Lootr integration.'''
+description='''Capture loot tables with the Loot Tablet and generate their items using FE or lava. Configurable rates, key-powered Trial Simulator, bulk storage and optional Jade/Lootr/SCC integration.'''
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

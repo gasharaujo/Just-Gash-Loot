@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "distinctSources": true,
+  "duplicateSource": true,
+  "simulatorMenu": true,
+  "keyShiftClick": true,
+  "pausePacket": true,
+  "serverState": true
+}
