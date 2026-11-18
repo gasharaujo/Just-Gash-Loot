@@ -1,0 +1,33 @@
+{
+  "version": "2.5.0",
+  "passed": true,
+  "artifacts": [
+    {
+      "module": "forge-1.20.1",
+      "jar": "justgashloot-forge-1.20.1-2.5.0.jar",
+      "sha256": "ee88d1a9b747f7df6f5ed48188f07d76741d8eef6ddc7ea1e28d82d729b8b8ef",
+      "installedInstance": "20.1",
+      "releaseClean": true,
+      "mixinRegistered": true,
+      "onlyCurrentJarActive": true
+    },
+    {
+      "module": "neoforge-1.21.1",
+      "jar": "justgashloot-neoforge-1.21.1-2.5.0.jar",
+      "sha256": "e878dbbb4dfe932926e0fee527bea6b061b8c4e75b2bc50471949dcf6e7cd350",
+      "installedInstance": "21",
+      "releaseClean": true,
+      "mixinRegistered": true,
+      "onlyCurrentJarActive": true
+    },
+    {
+      "module": "neoforge-26.1.2",
+      "jar": "justgashloot-neoforge-26.1.2-2.5.0.jar",
+      "sha256": "1e6f4bfa23482ed091568ca00397fe6711ddcf3be2862046a7b303b2f6a6516a",
+      "installedInstance": "26.1.2",
+      "releaseClean": true,
+      "mixinRegistered": true,
+      "onlyCurrentJarActive": true
+    }
+  ]
+}

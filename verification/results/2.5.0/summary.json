@@ -1,0 +1,36 @@
+{
+  "version": "2.5.0",
+  "date": "2026-11-18",
+  "passed": true,
+  "modules": {
+    "forge-1.20.1": {
+      "serverChecks": 188,
+      "clientPassed": true,
+      "ipnVersion": "1.10.20",
+      "ipnIgnored": true,
+      "optionalModsRequired": false
+    },
+    "neoforge-1.21.1": {
+      "serverChecks": 168,
+      "clientPassed": true,
+      "ipnVersion": "2.2.5",
+      "ipnIgnored": true,
+      "optionalModsRequired": false
+    },
+    "neoforge-26.1.2": {
+      "serverChecks": 183,
+      "clientPassed": true,
+      "ipnVersion": "2.3.8",
+      "ipnIgnored": true,
+      "optionalModsRequired": false,
+      "mouseTweaksVersion": "2.31"
+    }
+  },
+  "core": {
+    "passed": true,
+    "generationChecks": 4196,
+    "voidChecks": 21,
+    "checks": 19235,
+    "storageChecks": 15018
+  }
+}

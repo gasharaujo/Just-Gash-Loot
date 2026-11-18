@@ -73,6 +73,10 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
         return result;
     }
     public String tableId() { return memory.table; }
+    public boolean paused() { return memory.paused; }
+    public void setPaused(boolean paused) {
+        if (memory.paused != paused) { memory.paused = paused; setChanged(); }
+    }
     public List<String> voidRules() { return List.copyOf(memory.voidRules); }
     public void setVoidRules(List<String> rules) { memory.voidRules = VoidRules.restore(rules); setChanged(); }
     public String ownerName() { return memory.owner == null ? "" : memory.ownerName; }
@@ -108,6 +112,7 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
     }
     public void serverTick() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        if (memory.paused) return;
         try { SccBridge.flush(this); }
         catch (RuntimeException error) { super.setChanged(); return; }
         if (memory.table.isEmpty()) return;

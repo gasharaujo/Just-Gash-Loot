@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "stage": 13,
+  "powerPauseResumeSync": true,
+  "inventoryHitboxes36": true,
+  "inventoryShiftClick": true,
+  "inventoryPreserved": true,
+  "unorderedTagSearch": true,
+  "voidTextButton": true,
+  "itemAutocomplete": true,
+  "tagAutocomplete": true,
+  "serverValidation": true,
+  "addRemoveRules": true,
+  "wrongMenuRejected": true,
+  "nativePersistence": true,
+  "scale2": true,
+  "scale3": true,
+  "compact320": true,
+  "returnToMachine": true
+}

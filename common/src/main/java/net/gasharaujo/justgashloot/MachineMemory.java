@@ -8,6 +8,7 @@ final class MachineMemory {
     private static final Gson JSON = new Gson();
     String table = "", ownerName = "";
     UUID owner;
+    boolean paused;
     GenerationCycle cycle = new GenerationCycle();
     java.util.List<String> voidRules = new java.util.ArrayList<>();
     String encode() { return JSON.toJson(this); }

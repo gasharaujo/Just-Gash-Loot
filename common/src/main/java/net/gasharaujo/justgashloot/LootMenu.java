@@ -8,11 +8,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+@org.anti_ad.mc.ipn.api.IPNIgnore
 public final class LootMenu extends VersionedMenu {
     public static final int UPGRADES = 36, PLAYER = 41, HOTBAR = 68, END = 77;
     public static final int WIDTH = 176, HEIGHT = 222;
     public final LootEntity machine;
     public final long[] counts = new long[36];
+    public boolean paused;
     private final Inventory inventory;
     private long lastRevision = Long.MIN_VALUE;
 
@@ -20,6 +22,10 @@ public final class LootMenu extends VersionedMenu {
     public LootMenu(int id, Inventory inventory, LootEntity machine) {
         super(ModContent.MENU.get(), id);
         this.machine = machine; this.inventory = inventory;
+        addDataSlot(new net.minecraft.world.inventory.DataSlot() {
+            @Override public int get() { return (machine == null ? paused : machine.paused()) ? 1 : 0; }
+            @Override public void set(int value) { paused = value != 0; }
+        });
         SimpleContainer view = new SimpleContainer(36) {
             @Override public ItemStack getItem(int slot) { return machine == null ? super.getItem(slot) : machine.template(slot); }
             @Override public ItemStack removeItem(int slot, int amount) { return ItemStack.EMPTY; }
@@ -49,6 +55,12 @@ public final class LootMenu extends VersionedMenu {
     @Override public boolean stillValid(Player player) {
         return machine == null || !machine.isRemoved() && player.level() == machine.getLevel()
                 && player.distanceToSqr(machine.getBlockPos().getX() + .5, machine.getBlockPos().getY() + .5, machine.getBlockPos().getZ() + .5) <= 64;
+    }
+    @Override public boolean clickMenuButton(Player player, int button) {
+        if (button != 0 || machine == null || !stillValid(player) || player.isSpectator()) return false;
+        machine.setPaused(!machine.paused());
+        broadcastChanges();
+        return true;
     }
     @Override public void broadcastChanges() {
         super.broadcastChanges();

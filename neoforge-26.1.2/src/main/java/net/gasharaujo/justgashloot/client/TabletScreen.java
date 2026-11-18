@@ -5,6 +5,8 @@ import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
+@org.anti_ad.mc.ipn.api.IPNIgnore
+@yalter.mousetweaks.api.MouseTweaksIgnore
 public final class TabletScreen extends Screen {
     private LibraryState state;
     private EditBox search;

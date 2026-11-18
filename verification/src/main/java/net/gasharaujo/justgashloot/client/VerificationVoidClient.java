@@ -20,6 +20,35 @@ public final class VerificationVoidClient {
         for (var child : screen.children()) if (child instanceof Button button && button.getMessage().getString().equals(Component.translatable("gui.justgashloot.void.add").getString())) { press(button); return; }
         throw new AssertionError("No Add button");
     }
+    private static void power(LootScreen screen) throws Exception { press((Button) field(screen, "power")); }
+    private static void compatibility(LootScreen screen) throws Exception {
+        try {
+            Class<?> type = Class.forName("org.anti_ad.mc.ipnext.integration.HintsManagerNG");
+            Object manager = type.getField("INSTANCE").get(null);
+            for (Class<?> target : List.of(LootScreen.class, LootMenu.class, FilterScreen.class, TabletScreen.class)) {
+                var method = type.getDeclaredMethod("getIgnoredClass", Class.class); method.setAccessible(true);
+                if (method.invoke(manager, target) == null) throw new AssertionError("IPN did not ignore " + target);
+                Object hints = type.getMethod("getHints", Class.class).invoke(manager, target);
+                if (!(boolean) hints.getClass().getMethod("getIgnore").invoke(hints)) throw new AssertionError("IPN inventory actions remain enabled for " + target);
+            }
+            Class<?> handler = Class.forName("org.anti_ad.mc.ipnext.gui.inject.ContainerScreenEventHandler");
+            var widgets = (java.util.List<?>) handler.getMethod("getCurrentWidgets").invoke(handler.getField("INSTANCE").get(null));
+            if (widgets != null && !widgets.isEmpty()) throw new AssertionError("IPN retained overlay widgets: " + widgets);
+            System.out.println("JGL_IPN_COMPAT PASS ignored screens/menu and zero visible widgets");
+        } catch (ClassNotFoundException absent) { System.out.println("JGL_IPN_COMPAT absent"); }
+    }
+    private static void inventory(FilterScreen screen) throws Exception {
+        int x = (int) field(screen, "inventoryLeft"), y = (int) field(screen, "inventoryTop");
+        var find = FilterScreen.class.getDeclaredMethod("inventorySlot", double.class, double.class); find.setAccessible(true);
+        for (int row = 0; row < 4; row++) for (int col = 0; col < 9; col++) {
+            int expected = row == 3 ? col : 9 + row * 9 + col;
+            int sy = y + (row == 3 ? 58 : row * 18);
+            if ((int) find.invoke(screen, (double) x + col * 18 + 15, (double) sy + 15) != expected) throw new AssertionError("Wrong inventory hitbox: " + expected);
+        }
+        var click = FilterScreen.class.getDeclaredMethod("inventoryClick", double.class, double.class, int.class, boolean.class); click.setAccessible(true);
+        click.invoke(screen, x + 8.0, y + 8.0, 0, false);
+        click.invoke(screen, x + 8.0, y + 8.0, 0, true);
+    }
     private static void resize(Minecraft mc, int scale) throws Exception {
         mc.options.guiScale().set(scale);
         try { mc.getClass().getMethod("resizeGui").invoke(mc); } catch (NoSuchMethodException ignored) { mc.getClass().getMethod("resizeDisplay").invoke(mc); }
@@ -38,8 +67,19 @@ public final class VerificationVoidClient {
             if (++wait < 15) return;
             if (stage == 0) { java.nio.file.Files.deleteIfExists(java.nio.file.Path.of("void-server-results.json")); mc.player.connection.sendCommand("jgluitest"); stage++; wait = 0; }
             else if (stage == 1 && mc.screen instanceof LootScreen screen) {
+                compatibility(screen);
                 capture(mc, "jgl-void-button.png");
+                power(screen); stage = 50; wait = 0;
+            } else if (stage == 50 && mc.screen instanceof LootScreen screen && screen.getMenu().paused) {
+                if (!((Button) field(screen, "power")).getMessage().getString().equals("OFF")) return;
+                stage = 53; wait = 0;
+            } else if (stage == 53 && mc.screen instanceof LootScreen screen) {
+                capture(mc, "jgl-power-off.png"); stage = 52; wait = 0;
+            } else if (stage == 52 && mc.screen instanceof LootScreen screen) {
+                power(screen); stage = 51; wait = 0;
+            } else if (stage == 51 && mc.screen instanceof LootScreen screen && !screen.getMenu().paused) {
                 for (var child : screen.children()) if (child instanceof PlainTextButton button && button.getMessage().getString().equals("Void")) { press(button); stage++; wait = 0; break; }
+                stage = 2;
             } else if (stage == 2 && mc.screen instanceof FilterScreen screen) { input(screen).setValue("minecraft:dia"); stage++; wait = 0; }
             else if (stage == 3 && mc.screen instanceof FilterScreen screen && state(screen).suggestions().contains("minecraft:diamond")) {
                 press(((Button[]) field(screen, "suggestions"))[0]);
@@ -51,7 +91,13 @@ public final class VerificationVoidClient {
                 input(screen).setValue("#minecraft:planks"); stage++; wait = 0;
             } else if (stage == 6 && mc.screen instanceof FilterScreen screen && state(screen).suggestions().contains("#minecraft:planks")) { press(((Button[]) field(screen, "suggestions"))[0]); add(screen); stage++; wait = 0; }
             else if (stage == 7 && mc.screen instanceof FilterScreen screen && state(screen).rules().size() == 2) { press(((Button[]) field(screen, "rules"))[1]); stage++; wait = 0; }
-            else if (stage == 8 && mc.screen instanceof FilterScreen screen && state(screen).rules().size() == 1) { input(screen).setValue("#minecraft:planks"); add(screen); stage++; wait = 0; }
+            else if (stage == 8 && mc.screen instanceof FilterScreen screen && state(screen).rules().size() == 1) { inventory(screen); stage = 20; wait = 0; }
+            else if (stage == 20 && mc.screen instanceof FilterScreen screen && state(screen).rules().contains("minecraft:cobblestone")) {
+                if (mc.player.getInventory().getItem(9).getCount() != 37 || !mc.player.containerMenu.getCarried().isEmpty()) throw new AssertionError("Filter moved inventory items");
+                FilterNetwork.request(new FilterAction(state(screen).menu(), 3, "minecraft:cobblestone", "")); stage = 21; wait = 0;
+            } else if (stage == 21 && mc.screen instanceof FilterScreen screen && state(screen).rules().size() == 1) { input(screen).setValue("res c"); stage = 22; wait = 0; }
+            else if (stage == 22 && mc.screen instanceof FilterScreen screen && state(screen).suggestions().contains("#c:ores")) { input(screen).setValue("plank mine"); stage = 23; wait = 0; }
+            else if (stage == 23 && mc.screen instanceof FilterScreen screen && state(screen).suggestions().contains("#minecraft:planks")) { input(screen).setValue("#minecraft:planks"); add(screen); stage = 9; wait = 0; }
             else if (stage == 9 && mc.screen instanceof FilterScreen screen && state(screen).rules().size() == 2) { resize(mc, 2); stage++; wait = 0; }
             else if (stage == 10) { capture(mc, "jgl-void-scale-2.png"); resize(mc, 3); stage++; wait = 0; }
             else if (stage == 11 && mc.screen instanceof FilterScreen screen) {
@@ -61,7 +107,12 @@ public final class VerificationVoidClient {
             } else if (stage == 12 && mc.screen instanceof FilterScreen screen && java.nio.file.Files.exists(java.nio.file.Path.of("void-server-results.json"))) {
                 var report = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(java.nio.file.Path.of("void-server-results.json"))).getAsJsonObject();
                 if (!report.get("passed").getAsBoolean()) throw new AssertionError("Server rules or native persistence did not match");
-                screen.onClose(); stage++; wait = 0;
+                mc.getWindow().setWindowed(960, 720); resize(mc, 3); stage = 30; wait = 0;
+            } else if (stage == 30 && mc.screen instanceof FilterScreen screen) {
+                inventory(screen); capture(mc, "jgl-void-compact.png"); stage = 31; wait = 0;
+            } else if (stage == 31 && mc.screen instanceof FilterScreen screen) {
+                FilterNetwork.request(new FilterAction(state(screen).menu(), 3, "minecraft:cobblestone", ""));
+                screen.onClose(); stage = 13; wait = 0;
             } else if (stage == 13) {
                 if (!(mc.screen instanceof LootScreen) || !(mc.player.containerMenu instanceof LootMenu)) throw new AssertionError("Returning from the filter lost the machine menu");
                 finish(mc, null); stage++;
@@ -71,7 +122,7 @@ public final class VerificationVoidClient {
     private static void finish(Minecraft mc, Throwable error) {
         var result = new com.google.gson.JsonObject(); result.addProperty("passed", error == null); result.addProperty("stage", stage);
         if (error != null) result.addProperty("failure", error.toString());
-        else for (String check : List.of("voidTextButton", "itemAutocomplete", "tagAutocomplete", "serverValidation", "addRemoveRules", "wrongMenuRejected", "nativePersistence", "scale2", "scale3", "returnToMachine")) result.addProperty(check, true);
+        else for (String check : List.of("powerPauseResumeSync", "inventoryHitboxes36", "inventoryShiftClick", "inventoryPreserved", "unorderedTagSearch", "voidTextButton", "itemAutocomplete", "tagAutocomplete", "serverValidation", "addRemoveRules", "wrongMenuRejected", "nativePersistence", "scale2", "scale3", "compact320", "returnToMachine")) result.addProperty(check, true);
         try { java.nio.file.Files.writeString(java.nio.file.Path.of("void-ui-results.json"), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(result) + "\n"); }
         catch (java.io.IOException failure) { throw new RuntimeException(failure); }
         System.out.println("JGL_VOID_UI " + (error == null ? "PASS" : "FAIL") + " stage=" + stage); mc.stop();

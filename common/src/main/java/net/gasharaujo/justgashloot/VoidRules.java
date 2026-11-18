@@ -8,6 +8,16 @@ public final class VoidRules {
     public static final int LIMIT = 64, LENGTH = 256;
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9/._-]+");
     private VoidRules() {}
+    /** Search tokens may occur in any order; saved rules still require a complete ID. */
+    public static boolean matchesSearch(String value, String query) {
+        String text = query.strip().toLowerCase(Locale.ROOT);
+        if (text.startsWith("#")) {
+            if (!value.startsWith("#")) return false;
+            text = text.substring(1).strip();
+        }
+        for (String token : text.split("\\s+")) if (!value.contains(token)) return false;
+        return true;
+    }
     public static String normalize(String text) {
         if (text == null || text.length() > LENGTH) return "";
         String value = text.strip().toLowerCase(Locale.ROOT);

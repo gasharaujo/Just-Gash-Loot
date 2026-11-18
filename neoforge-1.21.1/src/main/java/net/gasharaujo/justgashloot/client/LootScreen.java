@@ -9,14 +9,27 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+@org.anti_ad.mc.ipn.api.IPNIgnore
+@yalter.mousetweaks.api.MouseTweaksIgnore
 public final class LootScreen extends AbstractContainerScreen<LootMenu> {
     public LootScreen(LootMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = LootMenu.WIDTH; imageHeight = LootMenu.HEIGHT;
         inventoryLabelY = 129;
     }
+    private net.minecraft.client.gui.components.PlainTextButton power;
     @Override protected void init() {
         super.init();
+        power = addRenderableWidget(new net.minecraft.client.gui.components.PlainTextButton(leftPos + 110, topPos + 6, 24, 10,
+                powerLabel(), button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0), font) {
+            // PlainTextButton caches its constructor text; render the synchronized current message.
+            @Override public void renderWidget(GuiGraphics graphics, int x, int y, float partial) {
+                Component text = getMessage();
+                if (isHoveredOrFocused()) text = text.copy().withStyle(net.minecraft.ChatFormatting.UNDERLINE);
+                graphics.drawString(LootScreen.this.font, text, getX(), getY(), 0xFFFFFFFF);
+            }
+        });
+        power.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.justgashloot.power.help")));
         Component label = Component.literal("Void").withStyle(net.minecraft.ChatFormatting.DARK_GRAY);
         addRenderableWidget(new net.minecraft.client.gui.components.PlainTextButton(leftPos + imageWidth - 8 - font.width(label), topPos + 6, font.width(label), 10,
                 label, button -> FilterNetwork.request(new FilterAction(menu.containerId, 0, "", "")), font));
@@ -25,7 +38,12 @@ public final class LootScreen extends AbstractContainerScreen<LootMenu> {
     @Override public void render(GuiGraphics graphics, int x, int y, float partial) {
         renderBackground(graphics, x, y, partial); super.render(graphics, x, y, partial); renderTooltip(graphics, x, y);
     }
+    private Component powerLabel() {
+        return Component.literal(menu.paused ? "OFF" : "ON").withStyle(menu.paused ? net.minecraft.ChatFormatting.DARK_RED : net.minecraft.ChatFormatting.DARK_GREEN);
+    }
+    @Override protected void containerTick() { super.containerTick(); power.setMessage(powerLabel()); }
     private void frame(GuiGraphics graphics) {
+
         int x = leftPos, y = topPos;
         graphics.fill(x, y, x + 176, y + 222, 0xFF373737);
         graphics.fill(x + 1, y + 1, x + 175, y + 221, 0xFFFFFFFF);
@@ -39,7 +57,7 @@ public final class LootScreen extends AbstractContainerScreen<LootMenu> {
         }
     }
     @Override protected void renderLabels(GuiGraphics graphics, int x, int y) {
-        graphics.drawString(font, title, 8, 6, 0xFF404040, false);
+        graphics.drawString(font, font.plainSubstrByWidth(title.getString(), 96), 8, 6, 0xFF404040, false);
         graphics.drawString(font, Component.translatable("gui.justgashloot.upgrades"), 8, 93, 0xFF404040, false);
         graphics.drawString(font, playerInventoryTitle, 8, 129, 0xFF404040, false);
         for (int i = 0; i < 36; i++) count(graphics, menu.slots.get(i));

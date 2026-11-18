@@ -137,10 +137,12 @@ def main():
     }
     translations.update({
         "gui.justgashloot.void.title": ("Void Filter", "Filtro Void"),
-        "gui.justgashloot.void.input": ("item ID or #tag", "ID de item ou #tag"),
+        "gui.justgashloot.void.input": ("Search item or #tag", "Buscar item ou #tag"),
         "gui.justgashloot.void.add": ("Add", "Adicionar"),
         "gui.justgashloot.void.remove": ("Click to remove", "Clique para remover"),
-        "gui.justgashloot.void.help": ("Discard matching drops before storage. Tab completes.", "Descarta drops antes de guardar. Tab completa."),
+        "gui.justgashloot.void.help": ("IDs or #tags. Tab completes.", "IDs ou #tags. Tab completa."),
+        "gui.justgashloot.void.inventory": ("Inventory (Shift-click adds)", "Inventário (Shift+clique)"),
+        "gui.justgashloot.power.help": ("ON: running / OFF: paused. Click to toggle.", "ON: gerando / OFF: pausado. Clique para alternar."),
         "gui.justgashloot.void.rules": ("Discard rules: %s / %s", "Regras de descarte: %s / %s"),
         "gui.justgashloot.void.empty": ("No items will be voided.", "Nenhum item sera descartado."),
         "gui.justgashloot.void.unknown": ("Unknown item or tag.", "Item ou tag desconhecido."),
