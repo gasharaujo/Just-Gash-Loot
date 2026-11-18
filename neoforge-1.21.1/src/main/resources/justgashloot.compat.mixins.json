@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.gasharaujo.justgashloot.client.compat",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "InventoryProfilesGuiMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

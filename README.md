@@ -1,6 +1,6 @@
 # Just Gash Loot
 
-Mod de Minecraft por **Gasharaujo**, versão **2.1.1**. **All Rights Reserved**.
+Mod de Minecraft por **Gasharaujo**, versão **2.5.0**. **All Rights Reserved**.
 
 O Loot Generator reproduz loot tables capturadas com o Loot Tablet, usando FE ou lava.
 Possui armazenamento de grandes contagens e upgrades de economia, velocidade, quantidade,
@@ -12,9 +12,9 @@ Instale o mesmo JAR no cliente e no servidor, escolhendo a versão correspondent
 
 | Minecraft | Loader de referência | Arquivo em `artifacts/` |
 | --- | --- | --- |
-| 1.20.1 | Forge 47.4.10 | `justgashloot-forge-1.20.1-2.1.1.jar` |
-| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-2.1.1.jar` |
-| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-2.1.1.jar` |
+| 1.20.1 | Forge 47.4.10 | `justgashloot-forge-1.20.1-2.5.0.jar` |
+| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-2.5.0.jar` |
+| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-2.5.0.jar` |
 
 Jade e Lootr são opcionais. Referências de integração, na mesma ordem:
 
@@ -100,9 +100,27 @@ dados permite tentar novamente. **Resultados que não couberem serão descartado
 ## Void Filter
 
 O texto **Void**, no canto superior direito da GUI, abre o filtro da máquina.
+Ao lado dele, **ON/OFF** pausa e retoma a máquina. A pausa preserva o progresso,
+os créditos de combustível e o estoque, e continua salva ao recarregar o mundo.
+Enquanto pausada, a máquina não gera loot, não consome FE/lava e suspende
+o envio automático ao SCC. Retirada manual e por tubos continua disponível.
+
 Digite um ID de item (`minecraft:rotten_flesh`) ou uma tag de itens
 (`#minecraft:planks`). As sugestões aparecem enquanto você digita; clique em uma
 ou use Tab para completar e **Adicionar** para salvar. Clique numa regra para removê-la.
+
+A busca aceita trechos em qualquer ordem: `res c` encontra `#c:ores` quando essa
+tag está carregada. Sem `#`, a pesquisa consulta itens e tags; com `#`, apenas tags.
+As oito sugestões priorizam IDs mais curtos.
+
+O inventário do jogador aparece no filtro. **Shift + clique esquerdo** em um item
+adiciona seu ID à lista sem mover nem consumir a pilha. O servidor valida o slot
+e aplica os mesmos limites e a mesma proteção contra regras duplicadas.
+
+As telas e o menu usam as APIs de exclusão do Inventory Profiles Next e do
+Mouse Tweaks para preservar os controles e as contagens especiais. Nenhum
+dos dois mods é obrigatório. Outros mods precisam respeitar suas próprias APIs
+de compatibilidade; não há bloqueio genérico de código que altere telas.
 
 Cada máquina salva até 64 regras. Itens correspondentes são descartados durante
 a geração, antes de entrar no armazenamento. Itens que já estavam guardados
@@ -214,6 +232,7 @@ O teste de cliente usa `-Pverification -PuiVerification runClient`, com um mundo
 paginação, seleção e configuração por pacotes reais. Comandos, classes e loot tables
 de verificação são excluídos dos JARs de distribuição.
 
+As mudanças da 2.5.0 estão em [docs/FEATURES-2.5.0.md](docs/FEATURES-2.5.0.md).
 A correção da 2.1.1 está em [docs/FIX-2.1.1.md](docs/FIX-2.1.1.md).
 As funcionalidades da 2.1.0 estão em [docs/FEATURES-2.1.0.md](docs/FEATURES-2.1.0.md).
 A correção anterior de receitas está em [docs/FIX-2.0.1.md](docs/FIX-2.0.1.md).

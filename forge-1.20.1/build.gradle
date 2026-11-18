@@ -7,6 +7,9 @@ group = 'net.gasharaujo.justgashloot'
 base.archivesName = "${mod_id}-forge-${minecraft_version}"
 java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 sourceSets.main.java.srcDir('../common/src/main/java')
+// API signatures only: optional mods provide these classes when installed.
+sourceSets { compatApi { java.srcDir('../compat-stubs/src/main/java') } }
+dependencies { compileOnly sourceSets.compatApi.output }
 sourceSets.main.resources.srcDir('../common/src/main/resources')
 minecraft {
     mappings channel: 'official', version: minecraft_version
@@ -21,6 +24,8 @@ minecraft {
         server { args '--nogui' }
     }
 }
+minecraft.runs.configureEach { args '-mixin.config', 'justgashloot.compat.mixins.json' }
+tasks.named('jar').configure { manifest.attributes('MixinConfigs': 'justgashloot.compat.mixins.json') }
 dependencies { minecraft "net.minecraftforge:forge:${minecraft_version}-${loader_version}" }
 tasks.named('jar').configure { finalizedBy 'reobfJar' }
 
@@ -35,7 +40,8 @@ tasks.withType(Jar).configureEach {
     reproducibleFileOrder = true
     from('../LICENSE')
     exclude('**/Verification*.class')
-    exclude('data/justgashloot/**/verification/**')
+    exclude('org/anti_ad/mc/ipn/api/**', 'yalter/mousetweaks/api/**')
+    exclude('data/justgashloot/**/verification/**', 'data/c/tags/**')
 }
 if (project.hasProperty('verification')) {
     sourceSets.main.java.srcDir('../verification/src/main/java')
@@ -59,7 +65,7 @@ repositories { maven { url = 'https://www.cursemaven.com'; content { includeGrou
 dependencies { compileOnly fg.deobf('curse.maven:jade-324717:8479276') }
 if (project.hasProperty('jadeRuntime')) { dependencies { runtimeOnly fg.deobf('curse.maven:jade-324717:8479276') } }
 // Third-party refmaps use SRG names; the development client uses Mojang names.
-if (project.hasProperty('jadeRuntime') || project.hasProperty('lootrRuntime')) {
+if (project.hasProperty('jadeRuntime') || project.hasProperty('lootrRuntime') || project.hasProperty('compatMods')) {
     def refmapFile = layout.buildDirectory.file('jade-refmap/srg-to-mojang.srg')
     def refmapTask = tasks.register('prepareJadeRefmap') {
         dependsOn 'createMcpToSrg'
@@ -108,3 +114,16 @@ if (project.hasProperty('jeiJar')) {
 if (project.hasProperty('recipeVerification')) { minecraft.runs.client.property 'justgashloot.recipeVerification', 'true' }
 
 if (project.hasProperty('voidVerification')) { minecraft.runs.client.property 'justgashloot.voidVerification', 'true' }
+
+if (project.hasProperty('compatMods')) {
+    repositories { flatDir { dirs file(project.property('compatMods')) } }
+    fileTree(project.property('compatMods')).matching { include '*.jar' }.each { jarFile ->
+        if (jarFile.name.endsWith('-all.jar')) { dependencies { runtimeOnly files(jarFile) } }
+        else {
+            def split = jarFile.name.lastIndexOf('-')
+            def artifact = jarFile.name.substring(0, split)
+            def artifactVersion = jarFile.name.substring(split + 1, jarFile.name.length() - 4)
+            dependencies { runtimeOnly fg.deobf("local.compat:${artifact}:${artifactVersion}") }
+        }
+    }
+}

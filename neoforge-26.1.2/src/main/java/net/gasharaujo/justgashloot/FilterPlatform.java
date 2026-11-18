@@ -15,10 +15,10 @@ public final class FilterPlatform {
     }
     public static List<String> suggestions(String query) {
         String text = query.strip().toLowerCase(Locale.ROOT);
-        java.util.stream.Stream<String> values = text.startsWith("#") ? net.minecraft.core.registries.BuiltInRegistries.ITEM.listTagIds().map(tag -> "#" + tag.location())
-                : BuiltInRegistries.ITEM.keySet().stream().map(Object::toString);
-        String match = text.startsWith("#") ? text.substring(1) : text;
-        return values.filter(value -> value.contains(match)).sorted().limit(8).toList();
+        var tags = BuiltInRegistries.ITEM.listTagIds().map(tag -> "#" + tag.location());
+        var values = text.startsWith("#") ? tags : java.util.stream.Stream.concat(
+                BuiltInRegistries.ITEM.keySet().stream().map(Object::toString), tags);
+        return values.filter(value -> VoidRules.matchesSearch(value, text)).sorted(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())).limit(8).toList();
     }
     public static boolean exists(String rule) {
         return rule.startsWith("#") ? net.minecraft.core.registries.BuiltInRegistries.ITEM.listTagIds().anyMatch(tag -> ("#" + tag.location()).equals(rule))

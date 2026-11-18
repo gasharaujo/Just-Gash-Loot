@@ -7,6 +7,9 @@ group = 'net.gasharaujo.justgashloot'
 base.archivesName = "${mod_id}-neoforge-${minecraft_version}"
 java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 sourceSets.main.java.srcDir('../common/src/main/java')
+// API signatures only: optional mods provide these classes when installed.
+sourceSets { compatApi { java.srcDir('../compat-stubs/src/main/java') } }
+dependencies { compileOnly sourceSets.compatApi.output }
 sourceSets.main.resources.srcDir('../common/src/main/resources')
 neoForge {
     version = loader_version
@@ -28,7 +31,8 @@ tasks.withType(Jar).configureEach {
     reproducibleFileOrder = true
     from('../LICENSE')
     exclude('**/Verification*.class')
-    exclude('data/justgashloot/**/verification/**')
+    exclude('org/anti_ad/mc/ipn/api/**', 'yalter/mousetweaks/api/**')
+    exclude('data/justgashloot/**/verification/**', 'data/c/tags/**')
 }
 if (project.hasProperty('verification')) {
     sourceSets.main.java.srcDir('../verification/src/main/java')
@@ -81,3 +85,5 @@ if (project.hasProperty('kubejsJar')) { dependencies { runtimeOnly files(project
 if (project.hasProperty('voidVerification')) { neoForge.runs.client.systemProperty 'justgashloot.voidVerification', 'true' }
 
 if (project.hasProperty('sccJar')) { dependencies { runtimeOnly files(project.property('sccJar')) } }
+
+if (project.hasProperty('compatMods')) { dependencies { runtimeOnly fileTree(project.property('compatMods')) { include '*.jar' } } }

@@ -15,6 +15,8 @@ public final class VerificationScene {
             level.getServer().setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
             player.setHealth(player.getMaxHealth());
             player.getInventory().clearContent();
+            player.getInventory().setItem(9, new ItemStack(Items.COBBLESTONE, 37));
+            player.getInventory().setItem(8, new ItemStack(Items.OAK_LOG, 12));
             var pos = player.blockPosition().offset(0, 0, -3);
             if (level.getBlockEntity(pos) instanceof LootEntity previous) {
                 previous.setVoidRules(java.util.List.of());
@@ -22,6 +24,7 @@ public final class VerificationScene {
             }
             level.setBlockAndUpdate(pos, ModContent.BLOCK.get().defaultBlockState());
             var machine = (LootEntity) level.getBlockEntity(pos);
+            machine.setPaused(false);
             machine.addGeneratedLoot(new ItemStack(Items.DIAMOND), 123456);
             machine.addGeneratedLoot(new ItemStack(Items.IRON_INGOT), 2_147_483_649L);
             machine.addGeneratedLoot(new ItemStack(Items.EMERALD), Long.MAX_VALUE);

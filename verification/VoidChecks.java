@@ -12,6 +12,13 @@ public final class VoidChecks {
         var many = new ArrayList<String>(); for (int i = 0; i < 100; i++) many.add("minecraft:item_" + i);
         check(VoidRules.restore(many).size() == 64);
         check(VoidRules.restore(null).isEmpty());
+        check(VoidRules.matchesSearch("#c:ores", "res c"));
+        check(VoidRules.matchesSearch("#c:ores/iron", " IRON  res C "));
+        check(VoidRules.matchesSearch("minecraft:rotten_flesh", "flesh rot"));
+        check(VoidRules.matchesSearch("#minecraft:planks", "#plank mine"));
+        check(!VoidRules.matchesSearch("minecraft:planks", "#planks"));
+        check(!VoidRules.matchesSearch("#c:ores", "res diamond"));
+        check(VoidRules.matchesSearch("minecraft:stone", "  "));
         System.out.println("PASS: " + count + " void checks");
     }
 }
