@@ -1,6 +1,6 @@
 053a7941cc475dda797cc0b3846e9dd881d2e1fda9b3fc06d4cbef652cea7b21  justgashloot-forge-1.20.1-2.1.1.jar
-ee88d1a9b747f7df6f5ed48188f07d76741d8eef6ddc7ea1e28d82d729b8b8ef  justgashloot-forge-1.20.1-2.5.0.jar
+e27d1f522fcafb57df966b317c5dddbd125244e04cfefe43e1c12af14293e6d9  justgashloot-forge-1.20.1-2.5.0.jar
 637a9fe9c2c2b697f9b774b26022bc59fcaab93420628a45d1feb79770cbb36d  justgashloot-neoforge-1.21.1-2.1.1.jar
-e878dbbb4dfe932926e0fee527bea6b061b8c4e75b2bc50471949dcf6e7cd350  justgashloot-neoforge-1.21.1-2.5.0.jar
+5cb8c7b49b3443141e63eac52adaf68362b3baef85495600aa4e5ea88cbc5990  justgashloot-neoforge-1.21.1-2.5.0.jar
 f17a57085427c97e39d0dfe9b83686bbf5e385489e62d9b77612f96dfe6059b1  justgashloot-neoforge-26.1.2-2.1.1.jar
-1e6f4bfa23482ed091568ca00397fe6711ddcf3be2862046a7b303b2f6a6516a  justgashloot-neoforge-26.1.2-2.5.0.jar
+ce735ad536c2a05c4e59a50f6452c4ffa591b7313c7afccb244059383ebf522d  justgashloot-neoforge-26.1.2-2.5.0.jar

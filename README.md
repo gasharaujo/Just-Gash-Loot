@@ -156,6 +156,9 @@ ponte entre redes SCC separadas.
 - O quinto recebe exclusivamente Player. Cada upgrade empilha uma unidade.
 - Esquerdo retira uma pilha normal; direito retira uma unidade; Shift preenche o espaço disponível no inventário.
 - A GUI mostra contagens abreviadas e o tooltip mostra o valor completo.
+- Com o mouse sobre uma saída, **Delete** exclui permanentemente todo o estoque
+  daquele slot. Altere a tecla em **Opções → Controles → Just Gash Loot**; a dica
+  do item acompanha a configuração. Upgrades e inventário do jogador são preservados.
 
 O tanque comporta 16.000 mB de lava e a bateria 16.000 FE. Baldes e tubulações
 acessam qualquer face. FE é somente de entrada; água e outros fluidos são rejeitados.

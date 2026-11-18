@@ -33,7 +33,7 @@ final class VerificationVoid {
         FilterActions.handle(installer, new FilterAction(79, 3, "minecraft:cobblestone", ""));
         VerificationChecks.check(menu.clickMenuButton(installer, 0) && machine.paused() && VerificationMod.roundTrip(machine).paused(),
                 "Machine pause button is authoritative and persists in native block data");
-        VerificationChecks.check(!menu.clickMenuButton(installer, 1) && machine.paused(), "Unknown machine button cannot change pause state");
+        VerificationChecks.check(!menu.clickMenuButton(installer, 127) && machine.paused(), "Unknown machine button cannot change pause state");
         FilterActions.handle(installer, new FilterAction(80, 3, "minecraft:diamond", ""));
         installer.setPos(100, 80, 0);
         VerificationChecks.check(!menu.clickMenuButton(installer, 0) && machine.paused(), "Out-of-range pause buttons are rejected");

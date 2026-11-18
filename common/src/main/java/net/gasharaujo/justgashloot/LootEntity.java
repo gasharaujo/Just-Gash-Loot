@@ -73,6 +73,14 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
         return result;
     }
     public String tableId() { return memory.table; }
+    /** Delete one output in constant time, including counts up to Long.MAX_VALUE. */
+    boolean deleteOutput(int slot) {
+        if (level != null && Platform.clientSide(level)) return false;
+        if (slot < 0 || slot >= outputs.size() || count(slot) == 0) return false;
+        outputs.restore(slot, null, 0);
+        setChanged();
+        return true;
+    }
     public boolean paused() { return memory.paused; }
     public void setPaused(boolean paused) {
         if (memory.paused != paused) { memory.paused = paused; setChanged(); }

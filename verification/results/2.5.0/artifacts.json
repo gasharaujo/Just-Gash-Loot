@@ -5,7 +5,7 @@
     {
       "module": "forge-1.20.1",
       "jar": "justgashloot-forge-1.20.1-2.5.0.jar",
-      "sha256": "ee88d1a9b747f7df6f5ed48188f07d76741d8eef6ddc7ea1e28d82d729b8b8ef",
+      "sha256": "e27d1f522fcafb57df966b317c5dddbd125244e04cfefe43e1c12af14293e6d9",
       "installedInstance": "20.1",
       "releaseClean": true,
       "mixinRegistered": true,
@@ -14,7 +14,7 @@
     {
       "module": "neoforge-1.21.1",
       "jar": "justgashloot-neoforge-1.21.1-2.5.0.jar",
-      "sha256": "e878dbbb4dfe932926e0fee527bea6b061b8c4e75b2bc50471949dcf6e7cd350",
+      "sha256": "5cb8c7b49b3443141e63eac52adaf68362b3baef85495600aa4e5ea88cbc5990",
       "installedInstance": "21",
       "releaseClean": true,
       "mixinRegistered": true,
@@ -23,7 +23,7 @@
     {
       "module": "neoforge-26.1.2",
       "jar": "justgashloot-neoforge-26.1.2-2.5.0.jar",
-      "sha256": "1e6f4bfa23482ed091568ca00397fe6711ddcf3be2862046a7b303b2f6a6516a",
+      "sha256": "ce735ad536c2a05c4e59a50f6452c4ffa591b7313c7afccb244059383ebf522d",
       "installedInstance": "26.1.2",
       "releaseClean": true,
       "mixinRegistered": true,
