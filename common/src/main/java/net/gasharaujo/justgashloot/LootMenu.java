@@ -108,7 +108,7 @@ public final class LootMenu extends VersionedMenu {
             if (target.isEmpty()) inventory.setItem(button, taken); else target.grow(taken.getCount());
             inventory.setChanged();
         } else if (type.equals("THROW") && getCarried().isEmpty()) {
-            player.drop(machine.extract(slotId, button == 0 ? 1 : template.getMaxStackSize(), false), true);
+            Platform.drop(player, machine.extract(slotId, button == 0 ? 1 : template.getMaxStackSize(), false), true);
         } else if (type.equals("CLONE") && player.getAbilities().instabuild && getCarried().isEmpty()) {
             setCarried(template.copyWithCount(template.getMaxStackSize()));
         }

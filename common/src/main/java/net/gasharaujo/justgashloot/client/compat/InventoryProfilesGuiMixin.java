@@ -1,5 +1,7 @@
 package net.gasharaujo.justgashloot.client.compat;
 
+import net.gasharaujo.justgashloot.client.ClientScreens;
+
 import net.gasharaujo.justgashloot.client.FilterScreen;
 import net.gasharaujo.justgashloot.client.LootScreen;
 import net.gasharaujo.justgashloot.client.TabletScreen;
@@ -19,7 +21,7 @@ public abstract class InventoryProfilesGuiMixin {
     private void justgashloot$preserveGui(CallbackInfo callback) {
         var minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return;
-        var screen = minecraft.screen;
+        var screen = ClientScreens.current(minecraft);
         if (screen instanceof LootScreen || screen instanceof FilterScreen || screen instanceof TabletScreen) callback.cancel();
     }
 }

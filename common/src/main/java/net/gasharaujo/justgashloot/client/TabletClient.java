@@ -9,7 +9,7 @@ public final class TabletClient {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         TabletSelection.active = state.active();
-        if (client.screen instanceof TabletScreen screen) screen.accept(state);
-        else if (state.open()) client.setScreen(new TabletScreen(state));
+        if (ClientScreens.current(client) instanceof TabletScreen screen) screen.accept(state);
+        else if (state.open()) ClientScreens.open(client, new TabletScreen(state));
     }
 }

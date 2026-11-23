@@ -9,4 +9,8 @@ public final class Platform {
     public static boolean clientSide(Level level) { return level.isClientSide; }
     public static void open(Player player, LootEntity machine) { if (player instanceof ServerPlayer server) server.openMenu(machine, machine.getBlockPos()); }
     public static boolean sccLoaded() { return net.neoforged.fml.ModList.get().isLoaded("scc"); }
+
+    static void drop(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.ItemStack stack, boolean thrownFromHand) {
+        player.drop(stack, thrownFromHand);
+    }
 }

@@ -34,6 +34,6 @@ public final class Interactions {
         if (player.getAbilities().instabuild) return;
         held.shrink(1);
         if (held.isEmpty()) player.setItemInHand(hand, result);
-        else if (!player.getInventory().add(result)) player.drop(result, false);
+        else if (!player.getInventory().add(result)) Platform.drop(player, result, false);
     }
 }
