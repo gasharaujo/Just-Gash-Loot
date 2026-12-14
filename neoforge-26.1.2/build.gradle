@@ -32,7 +32,7 @@ tasks.withType(Jar).configureEach {
     from('../LICENSE')
     exclude('**/Verification*.class')
     exclude('org/anti_ad/mc/ipn/api/**', 'yalter/mousetweaks/api/**')
-    exclude('data/justgashloot/**/verification/**', 'data/c/tags/**')
+    exclude('data/justgashloot/**/verification/**', 'data/justgashloot/**/chests/core_test.json', 'data/c/tags/**')
 }
 if (project.hasProperty('verification')) {
     sourceSets.main.java.srcDir('../verification/src/main/java')
@@ -89,3 +89,14 @@ if (project.hasProperty('sccJar')) { dependencies { runtimeOnly files(project.pr
 if (project.hasProperty('compatMods')) { dependencies { runtimeOnly fileTree(project.property('compatMods')) { include '*.jar' } } }
 
 if (project.hasProperty('trialVerification')) { neoForge.runs.client.systemProperty 'justgashloot.trialVerification', 'true' }
+
+repositories { maven { url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } } }
+def installedJei = file(new File(System.getProperty('user.home'), 'curseforge/minecraft/Instances/26.1.2/mods/jei-26.1.2-neoforge-29.54.0.123.jar'))
+dependencies {
+    if (project.hasProperty('jeiApiJar')) compileOnly files(project.property('jeiApiJar'))
+    else if (installedJei.isFile()) compileOnly files(installedJei)
+    else {
+        compileOnly "mezz.jei:jei-${minecraft_version}-common-api:29.54.0.123"
+        compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:29.54.0.123"
+    }
+}

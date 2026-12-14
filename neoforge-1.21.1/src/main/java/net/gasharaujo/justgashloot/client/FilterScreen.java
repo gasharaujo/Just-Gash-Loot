@@ -11,7 +11,7 @@ public final class FilterScreen extends Screen {
     private FilterState state;
     private EditBox input;
     private Button[] suggestions, rules;
-    private Button previous, next;
+    private Button previous, next, mode;
     private int left, top, panelWidth, contentWidth, panelHeight, inventoryLeft, inventoryTop, rulesTop, rulesLabel, footer, first, suggestionFirst, delay = -1;
     public FilterScreen(LootScreen parent, FilterState state) { super(Component.translatable("gui.justgashloot.void.title")); this.parent = parent; this.state = state; }
     @Override protected void init() {
@@ -45,16 +45,24 @@ public final class FilterScreen extends Screen {
         previous = addRenderableWidget(Button.builder(Component.literal("<"), button -> page(-rules.length)).bounds(left + 8, top + footer, 32, 20).build());
         next = addRenderableWidget(Button.builder(Component.literal(">"), button -> page(rules.length)).bounds(left + 44, top + footer, 32, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose()).bounds(left + panelWidth - 88, top + footer, 80, 20).build());
+        mode = addRenderableWidget(Button.builder(Component.empty(), button -> {
+            delay = -1;
+            input.setValue("");
+            delay = -1;
+            FilterNetwork.request(new FilterAction(state.menu(), state.allowed() ? 1 : 6, "", ""));
+        }).bounds(left + panelWidth - 108, top + 3, 100, 18).build());
         refresh(); setInitialFocus(input);
     }
-    private void request(int operation, String value) { if (operation >= 2) delay = -1; FilterNetwork.request(new FilterAction(state.menu(), operation, value, input.getValue())); }
+    private void request(int operation, String value) { if (operation >= 2) delay = -1; FilterNetwork.request(new FilterAction(state.menu(), operation + (state.allowed() ? 5 : 0), value, input.getValue())); }
     public void accept(FilterState value) {
         var candidates = input != null && !input.getValue().equals(value.query()) ? state.suggestions() : value.suggestions();
-        state = new FilterState(value.menu(), true, value.rules(), value.query(), candidates, value.error());
+        if (state.allowed() != value.allowed()) first = 0;
+        state = new FilterState(value.menu(), true, value.allowed(), value.rules(), value.query(), candidates, value.error());
         first = Math.min(first, Math.max(0, (state.rules().size() - 1) / rules.length * rules.length)); suggestionFirst = 0;
         if (input != null) refresh();
     }
     private void refresh() {
+        mode.setMessage(Component.translatable(state.allowed() ? "gui.justgashloot.void.whitelist" : "gui.justgashloot.void.blacklist"));
         for (int i = 0; i < suggestions.length; i++) {
             int index = suggestionFirst + i; boolean visible = index < state.suggestions().size(); suggestions[i].visible = visible;
             if (visible) { String id = state.suggestions().get(index); suggestions[i].setMessage(Component.literal(font.plainSubstrByWidth(id, contentWidth - 30))); suggestions[i].setTooltip(Tooltip.create(Component.literal(id))); }
@@ -120,7 +128,7 @@ public final class FilterScreen extends Screen {
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         graphics.fill(0, 0, width, height, 0xB0101010); graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFF303030);
         graphics.drawString(font, title, left + 8, top + 7, 0xFFFFFFFF, false);
-        graphics.drawString(font, font.plainSubstrByWidth(Component.translatable(state.error().isEmpty() ? "gui.justgashloot.void.help" : "gui.justgashloot.void." + state.error()).getString(), contentWidth - 16), left + 8, top + 19, state.error().isEmpty() ? 0xFFCCCCCC : 0xFFFF7777, false);
+        graphics.drawString(font, font.plainSubstrByWidth(Component.translatable(state.error().isEmpty() ? (state.allowed() ? "gui.justgashloot.void.allow_help" : "gui.justgashloot.void.help") : "gui.justgashloot.void." + state.error()).getString(), contentWidth - 16), left + 8, top + 19, state.error().isEmpty() ? 0xFFCCCCCC : 0xFFFF7777, false);
         graphics.drawString(font, Component.translatable("gui.justgashloot.void.rules", state.rules().size(), VoidRules.LIMIT), left + 8, top + rulesLabel, 0xFFFFFFFF, false);
         if (state.rules().isEmpty()) graphics.drawString(font, Component.translatable("gui.justgashloot.void.empty"), left + 8, top + rulesTop + 4, 0xFFCCCCCC, false);
         super.render(graphics, mouseX, mouseY, partial);

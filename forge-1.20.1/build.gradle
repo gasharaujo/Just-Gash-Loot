@@ -41,7 +41,7 @@ tasks.withType(Jar).configureEach {
     from('../LICENSE')
     exclude('**/Verification*.class')
     exclude('org/anti_ad/mc/ipn/api/**', 'yalter/mousetweaks/api/**')
-    exclude('data/justgashloot/**/verification/**', 'data/c/tags/**')
+    exclude('data/justgashloot/**/verification/**', 'data/justgashloot/**/chests/core_test.json', 'data/c/tags/**')
 }
 if (project.hasProperty('verification')) {
     sourceSets.main.java.srcDir('../verification/src/main/java')
@@ -126,5 +126,16 @@ if (project.hasProperty('compatMods')) {
             def artifactVersion = jarFile.name.substring(split + 1, jarFile.name.length() - 4)
             dependencies { runtimeOnly fg.deobf("local.compat:${artifact}:${artifactVersion}") }
         }
+    }
+}
+
+repositories { maven { url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } } }
+def installedJei = file(new File(System.getProperty('user.home'), 'curseforge/minecraft/Instances/20.1/mods/jei-1.20.1-forge-15.74.0.234.jar'))
+dependencies {
+    if (project.hasProperty('jeiApiJar')) compileOnly files(project.property('jeiApiJar'))
+    else if (installedJei.isFile()) compileOnly files(installedJei)
+    else {
+        compileOnly "mezz.jei:jei-${minecraft_version}-common-api:15.74.0.234"
+        compileOnly "mezz.jei:jei-${minecraft_version}-forge-api:15.74.0.234"
     }
 }

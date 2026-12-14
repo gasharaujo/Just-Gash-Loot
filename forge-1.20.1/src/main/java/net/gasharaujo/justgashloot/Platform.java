@@ -18,7 +18,7 @@ public final class Platform {
         var enchantment = net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.get(LootRuntime.id(id));
         if (enchantment == null) return false;
         int actual = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantments(stack).getOrDefault(enchantment, 0);
-        return actual > 0 && (level == 0 || actual == level);
+        return actual > 0 && (level == 0 || actual >= level);
     }
 
     static void drop(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.ItemStack stack, boolean thrownFromHand) {

@@ -28,7 +28,7 @@ final class VerificationV2Checks {
     }
     private static int cycle(LootEntity machine) {
         int spent = 0;
-        for (int i = 0; i < 4; i++) { machine.energy = 16000; int before = machine.energy; machine.serverTick(); spent += before - machine.energy; }
+        for (int i = 0; i < 4; i++) { machine.energy = 30000; int before = machine.energy; machine.serverTick(); spent += before - machine.energy; }
         return spent;
     }
     static void run(MinecraftServer server) {
@@ -46,14 +46,14 @@ final class VerificationV2Checks {
         machine.setTable(BASIC);
         int spent = cycle(machine);
         long diamonds = total(machine, Items.DIAMOND);
-        if (spent != 24000 || diamonds != 2) throw new AssertionError("Expected 24000 FE and 2 diamonds, got " + spent + " FE and " + diamonds
+        if (spent != 120000 || diamonds != 2) throw new AssertionError("Expected 120000 FE and 2 diamonds, got " + spent + " FE and " + diamonds
                 + " with settings " + machine.settings() + ", work " + machine.memory.cycle.work + ", removed " + machine.isRemoved()
                 + ", actual table " + machine.tableId() + ", entity level " + machine.getLevel());
-        check(true, "Real table generates after four Speed T5 ticks and charges 24000 FE");
+        check(true, "Real table generates after four Speed T5 ticks and charges 120000 FE");
         int[] quantities = {2, 3, 5, 6, 8};
         for (int i = 1; i <= 5; i++) {
             machine = fresh(level, BASIC); machine.upgrades.setItem(1, new ItemStack(upgrade(UpgradeItem.Category.QUANTITY, i)));
-            check(cycle(machine) == 24000 && total(machine, Items.DIAMOND) == quantities[i - 1] * 2, "Quantity T" + i + " adds independent executions without multiplying fuel cost");
+            check(cycle(machine) == 120000 && total(machine, Items.DIAMOND) == quantities[i - 1] * 2, "Quantity T" + i + " adds independent executions without multiplying fuel cost");
         }
         int[] luck = {1, 5, 15, 50, 100};
         for (int i = 1; i <= 5; i++) {
@@ -62,14 +62,14 @@ final class VerificationV2Checks {
             check(total(machine, Items.GOLD_INGOT) == 1 + luck[i - 1], "Quality T" + i + " changes luck-sensitive loot bonus rolls");
         }
         machine = fresh(level, BASIC); machine.upgrades.setItem(1, new ItemStack(upgrade(UpgradeItem.Category.ENERGY, 5)));
-        machine.energy = 6000;
+        machine.energy = 30000;
         for (int i = 0; i < 32; i++) machine.serverTick();
         check(machine.energy == 0 && total(machine, Items.DIAMOND) == 16, "Real block carries paid Energy T5 credit across eight fast cycles");
-        machine = fresh(level, BASIC); machine.energy = 6000; machine.serverTick();
+        machine = fresh(level, BASIC); machine.energy = 30000; machine.serverTick();
         LootEntity restored = VerificationMod.roundTrip(machine);
         check(restored.tableId().equals(BASIC) && restored.memory.cycle.work == 600, "Native block save preserves selected table and partial generation progress");
-        restored.setLevel(level); restored.energy = 16000;
-        for (int i = 0; i < 3; i++) { restored.energy = 16000; restored.serverTick(); }
+        restored.setLevel(level); restored.energy = 30000;
+        for (int i = 0; i < 3; i++) { restored.energy = 30000; restored.serverTick(); }
         check(total(restored, Items.DIAMOND) == 2, "Reloaded partial cycle completes exactly once");
         machine = fresh(level, BASIC); machine.upgrades.setItem(0, new ItemStack(upgrade(UpgradeItem.Category.SPEED, 4)));
         machine.lava = 100;
@@ -86,6 +86,7 @@ final class VerificationV2Checks {
         menu.quickMoveStack(installer, 41);
         check(installer.getUUID().equals(machine.memory.owner), "Shift installation binds the Player Upgrade to its installer");
         cycle(machine);
+        check(total(machine, ModContent.CORE.get()) == 0, "Player Upgrade cannot generate a Loot Core even when the loot table contains it");
         check(total(machine, Items.EMERALD) == 1, "Offline identity-only simulated player satisfies real loot conditions");
         menu.quickMoveStack(installer, 40);
         check(machine.memory.owner == null && machine.memory.cycle.work == 0, "Removing Player Upgrade clears identity and resets progress");

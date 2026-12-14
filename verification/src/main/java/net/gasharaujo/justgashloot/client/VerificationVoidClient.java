@@ -140,7 +140,18 @@ public final class VerificationVoidClient {
             } else if (stage == 21 && ClientScreens.current(mc) instanceof FilterScreen screen && state(screen).rules().size() == 1) { input(screen).setValue("res c"); stage = 22; wait = 0; }
             else if (stage == 22 && ClientScreens.current(mc) instanceof FilterScreen screen && state(screen).suggestions().contains("#c:ores")) { input(screen).setValue("plank mine"); stage = 23; wait = 0; }
             else if (stage == 23 && ClientScreens.current(mc) instanceof FilterScreen screen && state(screen).suggestions().contains("#minecraft:planks")) { input(screen).setValue("#minecraft:planks"); add(screen); stage = 9; wait = 0; }
-            else if (stage == 9 && ClientScreens.current(mc) instanceof FilterScreen screen && state(screen).rules().size() == 2) { resize(mc, 2); stage++; wait = 0; }
+            else if (stage == 9 && ClientScreens.current(mc) instanceof FilterScreen screen && state(screen).rules().size() == 2) { press((Button) field(screen, "mode")); stage = 30; wait = 0; }
+            else if (stage == 30 && ClientScreens.current(mc) instanceof FilterScreen screen && state(screen).allowed()) {
+                input(screen).setValue("@loot=2"); stage = 31; wait = 0;
+            } else if (stage == 31 && ClientScreens.current(mc) instanceof FilterScreen screen
+                    && state(screen).suggestions().contains("@minecraft:looting=2")) {
+                input(screen).setValue("@minecraft:looting=2"); add(screen); stage = 32; wait = 0;
+            } else if (stage == 32 && ClientScreens.current(mc) instanceof FilterScreen screen
+                    && state(screen).rules().contains("@minecraft:looting=2")) {
+                System.out.println("JGL_VOID_WHITELIST PASS");
+                press((Button) field(screen, "mode")); stage = 33; wait = 0;
+            } else if (stage == 33 && ClientScreens.current(mc) instanceof FilterScreen screen && !state(screen).allowed()
+                    && state(screen).rules().size() == 2) { resize(mc, 2); stage = 10; wait = 0; }
             else if (stage == 10) { capture(mc, "jgl-void-scale-2.png"); resize(mc, 3); stage++; wait = 0; }
             else if (stage == 11 && ClientScreens.current(mc) instanceof FilterScreen screen) {
                 capture(mc, "jgl-void-scale-3.png");

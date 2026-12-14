@@ -23,6 +23,22 @@ public final class FilterPlatform {
                 BuiltInRegistries.ITEM.keySet().stream().map(Object::toString), tags);
         return values.filter(value -> VoidRules.matchesSearch(value, text)).sorted(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())).limit(8).toList();
     }
+    static List<String> suggestions(net.minecraft.server.level.ServerPlayer player, String query, boolean allowed) {
+        if (!allowed || !query.strip().startsWith("@")) return suggestions(query);
+        String[] parts = query.strip().substring(1).split("=", 2);
+        String suffix = parts.length > 1 ? "=" + parts[1] : "";
+        return enchantments(player).filter(id -> VoidRules.matchesSearch(id, parts[0]))
+                .sorted(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()))
+                .map(id -> "@" + id + suffix).filter(id -> id.length() <= VoidRules.LENGTH).limit(8).toList();
+    }
+    static boolean exists(net.minecraft.server.level.ServerPlayer player, String rule) {
+        if (!rule.startsWith("@")) return exists(rule);
+        String id = VoidRules.EnchantmentRule.parse(rule.substring(1)).id();
+        return enchantments(player).anyMatch(id::equals);
+    }
+    private static java.util.stream.Stream<String> enchantments(net.minecraft.server.level.ServerPlayer player) {
+        return BuiltInRegistries.ENCHANTMENT.keySet().stream().map(Object::toString);
+    }
     public static boolean exists(String rule) {
         return rule.startsWith("#") ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagNames().anyMatch(tag -> ("#" + tag.location()).equals(rule))
                 : BuiltInRegistries.ITEM.containsKey(LootRuntime.id(rule));

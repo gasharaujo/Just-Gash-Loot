@@ -32,9 +32,9 @@ public final class VerificationMod {
         }
         VerificationChecks.check(machine.count(0) == 100 && machine.lava == 0 && machine.energy == 0, "Aborted transaction rolls back items, lava and energy together");
         try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
-            cap.items.extract(0, redstone, 1, tx); cap.fluids.insert(0, lava, 20000, tx); cap.energy.insert(20000, tx); tx.commit();
+            cap.items.extract(0, redstone, 1, tx); cap.fluids.insert(0, lava, 20000, tx); cap.energy.insert(360000, tx); tx.commit();
         }
-        VerificationChecks.check(machine.count(0) == 99 && machine.lava == 16000 && machine.energy == 16000, "Committed transaction persists exact extraction and capacity limits");
+        VerificationChecks.check(machine.count(0) == 99 && machine.lava == 16000 && machine.energy == 350000, "Committed transaction persists exact extraction and capacity limits");
         try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
             VerificationChecks.check(cap.energy.extract(100, tx) == 0, "Machine energy cannot be extracted");
             cap.fluids.extract(0, lava, 1000, tx); tx.commit();

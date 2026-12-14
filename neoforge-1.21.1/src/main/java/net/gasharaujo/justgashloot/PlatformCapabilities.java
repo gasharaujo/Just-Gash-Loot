@@ -43,13 +43,13 @@ final class PlatformCapabilities {
     final IEnergyStorage energy = new IEnergyStorage() {
         public int receiveEnergy(int amount, boolean simulate) {
             if (machine.isRemoved()) return 0;
-            int accepted = Math.min(Math.max(0, amount), 16000 - machine.energy);
+            int accepted = Math.min(Math.max(0, amount), Math.max(0, LootRules.energyCapacity - machine.energy));
             if (accepted > 0 && !simulate) { machine.energy += accepted; machine.setChanged(); }
             return accepted;
         }
         public int extractEnergy(int amount, boolean simulate) { return 0; }
         public int getEnergyStored() { return machine.energy; }
-        public int getMaxEnergyStored() { return 16000; }
+        public int getMaxEnergyStored() { return LootRules.energyCapacity; }
         public boolean canExtract() { return false; }
         public boolean canReceive() { return true; }
     };

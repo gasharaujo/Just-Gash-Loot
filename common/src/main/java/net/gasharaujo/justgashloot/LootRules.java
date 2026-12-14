@@ -5,7 +5,8 @@ import java.math.RoundingMode;
 
 public final class LootRules {
     public static final int OUTPUT_SLOTS = 36, UPGRADE_SLOTS = 5;
-    public static final int LAVA_CAPACITY = 16_000, ENERGY_CAPACITY = 16_000;
+    public static final int LAVA_CAPACITY = 16_000, DEFAULT_ENERGY_CAPACITY = 350_000;
+    public static volatile int energyCapacity = DEFAULT_ENERGY_CAPACITY;
     public static final int SAFE_DROP_STACKS = 300;
     private LootRules() {}
 

@@ -27,6 +27,9 @@ public final class EnchantedIngredient extends AbstractIngredient {
         public void write(FriendlyByteBuf buffer, EnchantedIngredient value) { buffer.writeResourceLocation(net.minecraft.core.registries.BuiltInRegistries.ENCHANTMENT.getKey(value.enchantment)); }
     };
     public static void register(net.minecraftforge.eventbus.api.IEventBus bus) {
-        bus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() -> CraftingHelper.register(new net.minecraft.resources.ResourceLocation("justgashloot", "exact_enchantment"), SERIALIZER)));
+        bus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            CraftingHelper.register(LootRuntime.id("justgashloot:exact_enchantment"), SERIALIZER);
+            CraftingHelper.register(LootRuntime.id("justgashloot:generator_material"), MaterialsIngredient.SERIALIZER);
+        }));
     }
 }

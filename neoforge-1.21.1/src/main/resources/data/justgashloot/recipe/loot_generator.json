@@ -1,27 +1,3 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "frf",
-    "btb",
-    "frf"
-  ],
-  "key": {
-    "f": {
-      "item": "minecraft:iron_ingot"
-    },
-    "r": {
-      "item": "minecraft:redstone"
-    },
-    "b": {
-      "item": "minecraft:chest"
-    },
-    "t": {
-      "item": "justgashloot:loot_tablet"
-    }
-  },
-  "result": {
-    "id": "justgashloot:loot_generator",
-    "count": 1
-  }
+  "type": "justgashloot:loot_generator"
 }

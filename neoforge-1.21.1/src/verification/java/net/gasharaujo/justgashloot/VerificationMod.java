@@ -35,8 +35,8 @@ public final class VerificationMod {
         VerificationChecks.check(cap.fluids.fill(water, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) == 0, "Lava tank rejects water");
         cap.fluids.fill(lava, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE); cap.energy.receiveEnergy(20000, true);
         VerificationChecks.check(machine.lava == 0 && machine.energy == 0, "Fluid and energy simulations do not mutate state");
-        cap.fluids.fill(lava, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE); cap.energy.receiveEnergy(20000, false);
-        VerificationChecks.check(machine.lava == 16000 && machine.energy == 16000, "Fluid and energy insertion stop at capacity");
+        cap.fluids.fill(lava, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE); cap.energy.receiveEnergy(360000, false);
+        VerificationChecks.check(machine.lava == 16000 && machine.energy == 350000, "Fluid and energy insertion stop at capacity");
         VerificationChecks.check(cap.energy.extractEnergy(100, false) == 0, "Machine energy cannot be extracted");
         cap.fluids.drain(1000, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
         VerificationChecks.check(machine.lava == 15000, "Lava can be drained through standard fluid handler");

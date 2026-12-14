@@ -44,16 +44,16 @@ final class VerificationVoid {
         machine.setTable(VerificationV2Checks.BASIC);
         var speed = ModContent.ALL_ITEMS.stream().map(java.util.function.Supplier::get).filter(item -> item instanceof UpgradeItem u && u.category == UpgradeItem.Category.SPEED && u.tier == 5).findFirst().orElseThrow();
         machine.upgrades.setItem(0, new ItemStack(speed));
-        machine.setPaused(false); machine.energy = 16000; machine.serverTick();
+        machine.setPaused(false); machine.energy = 40000; machine.serverTick();
         machine.setPaused(true);
         String clock = machine.memory.encode(); int fuel = machine.energy;
         for (int i = 0; i < 100; i++) machine.serverTick();
         VerificationChecks.check(machine.energy == fuel && machine.memory.encode().equals(clock), "Paused machine preserves fuel, partial progress and credits across ticks");
         VerificationChecks.check(!MachineMemory.decode("{}").paused, "Existing machines migrate to running state");
         machine.setPaused(false);
-        for (int i = 0; i < 3; i++) { machine.energy = 16000; machine.serverTick(); }
+        for (int i = 0; i < 3; i++) { machine.energy = 40000; machine.serverTick(); }
         VerificationChecks.check(machine.memory.cycle.work == 0 && machine.count(0) == 10, "Resuming completes the saved partial cycle with Void rules intact");
-        for (int i = 0; i < 4; i++) { machine.energy = 16000; machine.serverTick(); }
+        for (int i = 0; i < 4; i++) { machine.energy = 40000; machine.serverTick(); }
         VerificationChecks.check(machine.count(0) == 10 && machine.memory.cycle.work == 0, "Real loot execution applies Void Filter before storing generated rewards");
         machine.outputs.clear(); machine.upgrades.clearContent(); level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
     }

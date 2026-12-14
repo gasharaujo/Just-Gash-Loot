@@ -13,7 +13,8 @@ public final class LibraryBook {
             Codec.STRING.optionalFieldOf("Active", "").forGetter(Entry::active),
             Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()).optionalFieldOf("Sources", Map.of()).forGetter(e -> e.sources),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("VaultKeys", Map.of()).forGetter(e -> e.keys),
-            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("VaultKeyCounts", Map.of()).forGetter(e -> e.keyCounts)
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("VaultKeyCounts", Map.of()).forGetter(e -> e.keyCounts),
+            Codec.intRange(0, 49).optionalFieldOf("ChestsForCore", 0).forGetter(e -> e.chestsForCore)
     ).apply(instance, Entry::restore));
     public static final Codec<LibraryBook> CODEC = Codec.unboundedMap(Codec.STRING, ENTRY_CODEC).xmap(LibraryBook::restore, value -> value.players);
     final Map<String, Entry> players = new TreeMap<>();
@@ -23,6 +24,14 @@ public final class LibraryBook {
         final Map<String, String> keys = new TreeMap<>();
         final Map<String, Integer> keyCounts = new TreeMap<>();
         String active = "";
+        private int chestsForCore;
+
+        boolean openedChest() {
+            if (++chestsForCore < 50) return false;
+            chestsForCore = 0;
+            return true;
+        }
+
         public List<String> tables() { return List.copyOf(tables); }
         public String active() { return active; }
         public void capture(String id) { tables.add(id); active = id; }
@@ -40,14 +49,16 @@ public final class LibraryBook {
         public String key(String id) { return keys.getOrDefault(id, TrialKeys.vanillaRequirement(id)); }
         public int keyCount(String id) { return keyCounts.getOrDefault(id, 1); }
         public boolean select(String id) { if (!tables.contains(id)) return false; active = id; return true; }
-        private static Entry restore(List<String> tables, String active, Map<String, List<String>> sources, Map<String, String> keys, Map<String, Integer> counts) {
+        private static Entry restore(List<String> tables, String active, Map<String, List<String>> sources, Map<String, String> keys, Map<String, Integer> counts, int chestsForCore) {
             Entry result = new Entry();
+            result.chestsForCore = chestsForCore;
             for (String id : tables) if (id.length() <= 256 && LootRuntime.validId(id)) result.tables.add(id);
             if (result.tables.contains(active)) result.active = active;
             result.sources.putAll(sources); result.keys.putAll(keys); result.keyCounts.putAll(counts); result.sanitize();
             return result;
         }
         private void sanitize() {
+            chestsForCore = Math.max(0, Math.min(49, chestsForCore));
             sources.entrySet().removeIf(e -> !LootRuntime.validId(e.getKey()) || e.getKey().length() > 256 || tables.contains(e.getKey()) || e.getValue() == null);
             sources.replaceAll((id, seen) -> new ArrayList<>(seen.stream().filter(s -> s != null && s.length() <= 512).distinct().limit(10000).toList()));
             keys.entrySet().removeIf(e -> e.getValue() == null || !LootRuntime.validId(e.getKey()) || !LootRuntime.validId(e.getValue()));

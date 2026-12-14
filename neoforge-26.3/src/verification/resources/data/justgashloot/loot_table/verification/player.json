@@ -16,6 +16,15 @@
           "minecraft:entity_type": "minecraft:player"
         }
       }
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "justgashloot:loot_core"
+        }
+      ]
     }
   ]
 }

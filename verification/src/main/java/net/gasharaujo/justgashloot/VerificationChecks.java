@@ -30,6 +30,7 @@ public final class VerificationChecks {
             VerificationBalance.run(server.overworld());
             LootPolicy.current = new LootPolicy(1, LootPolicy.LAVA, List.of(), List.of(), List.of(), List.of());
             VerificationV2Checks.run(server);
+            VerificationV32.run(server.overworld());
             VerificationMod.trialChecks(server);
             VerificationVoid.run(server.overworld());
             VerificationDelete.run(server.overworld());
@@ -56,7 +57,7 @@ public final class VerificationChecks {
         level.setBlockAndUpdate(pos, ModContent.BLOCK.get().defaultBlockState());
         LootEntity machine = (LootEntity) level.getBlockEntity(pos);
         check(machine != null, "Registered block creates its block entity");
-        check(ModContent.ALL_ITEMS.size() == (ModContent.menuType(true) == ModContent.menuType(false) ? 24 : 25), "Creative catalog includes all machines, 21 upgrades, base and tablet");
+        check(ModContent.ALL_ITEMS.size() == (ModContent.menuType(true) == ModContent.menuType(false) ? 25 : 26), "Creative catalog includes all machines, 21 upgrades, base, tablet and Loot Core");
         check(machine.addGeneratedLoot(new ItemStack(Items.DIAMOND), 2_147_483_649L) == 0, "Server storage accepts counts above 32 bit");
         check(machine.extract(0, Integer.MAX_VALUE, true).getCount() == 64 && machine.count(0) == 2_147_483_649L, "Simulated extraction is capped to native stack size and does not mutate");
         machine.extract(0, 1, false);

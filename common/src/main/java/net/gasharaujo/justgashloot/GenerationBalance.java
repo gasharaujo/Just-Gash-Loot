@@ -4,13 +4,20 @@ import java.util.Arrays;
 
 /** Server-authoritative balance. Machines snapshot it at cycle boundaries. */
 public final class GenerationBalance {
-    public static final GenerationBalance DEFAULT = new GenerationBalance(24000, 800, 1,
+    public static final GenerationBalance DEFAULT = new GenerationBalance(100000, 800, 1,
             new int[]{1, 2, 4, 8, 16, 32}, new int[]{800, 400, 200, 100, 60, 40},
             new int[]{400, 200, 100, 60, 20, 4}, new int[]{1, 2, 3, 5, 6, 8}, new int[]{0, 1, 5, 15, 50, 100});
     public static volatile GenerationBalance current = DEFAULT;
     final int energyPerCycle, lavaPerCycle, capturesRequired;
     final int[] intervals, lavaTicks, feTicks, rolls, luck;
     private final Multipliers multipliers;
+    private Double tableEnergy;
+
+    GenerationBalance priced(double cost) {
+        GenerationBalance priced = validated();
+        priced.tableEnergy = cost;
+        return priced;
+    }
 
     record Multipliers(double speed, double consumption) {
         static final Multipliers DEFAULT = new Multipliers(1, 1);
@@ -39,12 +46,14 @@ public final class GenerationBalance {
     }
     private Multipliers multipliers() { return multipliers == null ? Multipliers.DEFAULT : multipliers; }
     double ticks(boolean energy, int tier) { return Math.max(1, (energy ? feTicks[tier] : lavaTicks[tier]) / multipliers().speed()); }
-    double cost(boolean energy) { return (energy ? energyPerCycle : lavaPerCycle) * multipliers().consumption(); }
+    double cost(boolean energy) { return energy && tableEnergy != null ? tableEnergy : (energy ? energyPerCycle : lavaPerCycle) * multipliers().consumption(); }
     GenerationBalance validated() {
-        return new GenerationBalance(energyPerCycle, lavaPerCycle, capturesRequired, intervals, lavaTicks, feTicks, rolls, luck, multipliers());
+        GenerationBalance copy = new GenerationBalance(energyPerCycle, lavaPerCycle, capturesRequired, intervals, lavaTicks, feTicks, rolls, luck, multipliers());
+        copy.tableEnergy = tableEnergy != null && tableEnergy >= 0 && tableEnergy <= Integer.MAX_VALUE ? tableEnergy : null;
+        return copy;
     }
     boolean sameRates(GenerationBalance other) {
-        return other != null && energyPerCycle == other.energyPerCycle && lavaPerCycle == other.lavaPerCycle
+        return other != null && java.util.Objects.equals(tableEnergy, other.tableEnergy) && energyPerCycle == other.energyPerCycle && lavaPerCycle == other.lavaPerCycle
                 && multipliers().equals(other.multipliers()) && Arrays.equals(intervals, other.intervals) && Arrays.equals(lavaTicks, other.lavaTicks)
                 && Arrays.equals(feTicks, other.feTicks) && Arrays.equals(rolls, other.rolls) && Arrays.equals(luck, other.luck);
     }

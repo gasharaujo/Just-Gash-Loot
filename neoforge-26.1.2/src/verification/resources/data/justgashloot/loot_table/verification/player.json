@@ -18,6 +18,15 @@
           "name": "minecraft:emerald"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "justgashloot:loot_core"
+        }
+      ]
     }
   ]
 }

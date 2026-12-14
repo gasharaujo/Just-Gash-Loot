@@ -59,7 +59,7 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
         if (level != null && Platform.clientSide(level)) throw new IllegalStateException("Server only");
         if (amount < 0) throw new IllegalArgumentException("Negative amount");
         if (template.isEmpty()) return amount;
-        if (LootPolicy.current.discards(template, memory.voidRules)) return 0;
+        if (LootPolicy.current.discards(template, memory.voidRules, memory.voidAllowed)) return 0;
         if (amount > 0 && SccBridge.enabled()) {
             int offered = (int) Math.min(amount, 4096);
             ItemStack remaining = SccBridge.deposit(this, template.copyWithCount(offered));
@@ -106,6 +106,8 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
     }
     public List<String> voidRules() { return List.copyOf(memory.voidRules); }
     public void setVoidRules(List<String> rules) { memory.voidRules = VoidRules.restore(rules); setChanged(); }
+    public List<String> voidAllowed() { return List.copyOf(memory.voidAllowed); }
+    public void setVoidAllowed(List<String> rules) { memory.voidAllowed = VoidRules.restore(rules, true); setChanged(); }
     public String ownerName() { return memory.owner == null ? "" : memory.ownerName; }
     public void setTable(String id) {
         setTable(id, TrialKeys.vanillaRequirement(id), 1);
@@ -143,6 +145,27 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
         simulatedPlayer.setPos(worldPosition.getX() + .5, worldPosition.getY() + .5, worldPosition.getZ() + .5);
         return simulatedPlayer;
     }
+    private GenerationBalance pricedBalance;
+    private GenerationBalance lastBalance;
+    private ConsumptionRules lastPricing;
+    private Object lastTable;
+    private String lastTableId;
+
+    private GenerationBalance rates(net.minecraft.server.level.ServerLevel level, net.minecraft.world.level.storage.loot.LootTable table) {
+        GenerationBalance base = GenerationBalance.current;
+        if (isTrial()) return base;
+        ConsumptionRules pricing = ConsumptionRules.current;
+        if (lastBalance != base || lastPricing != pricing || lastTable != table || !memory.table.equals(lastTableId)) {
+            double cost = pricing.cost(memory.table, LootContents.items(level, table), base.cost(true));
+            pricedBalance = base.priced(cost);
+            lastBalance = base;
+            lastPricing = pricing;
+            lastTable = table;
+            lastTableId = memory.table;
+        }
+        return pricedBalance;
+    }
+
     public void serverTick() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
         boolean working = false;
@@ -158,6 +181,7 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
             boolean playerUpgrade = !isTrial() && !upgrades.getItem(4).isEmpty();
             if (playerUpgrade && memory.owner == null) return;
             try {
+                GenerationBalance rates = rates(server, table);
                 boolean completed = memory.cycle.tick(settings(), new GenerationCycle.Fuel() {
                     public boolean takeEnergy(int amount) {
                         if (energy < amount || energy == 0 && memory.cycle.balance.cost(true) > 0) return false;
@@ -170,7 +194,7 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
                         lava -= amount;
                         return true;
                     }
-                });
+                }, rates);
                 // A starved clock returns without any work, including a missing fractional payment.
                 working = memory.cycle.advanced;
                 // Persist the clock without invalidating the inventory's network revision.
@@ -184,11 +208,11 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
                 if (isTrial()) upgrades.removeItem(4, memory.keyCount);
                 LootPolicy policy = LootPolicy.current;
                 for (ItemStack stack : results) {
-                    if (stack.isEmpty()) continue;
+                    if (stack.isEmpty() || stack.is(ModContent.CORE.get())) continue;
                     long amount = policy.scaledAmount(stack, server.getRandom());
                     if (amount > 0) addGeneratedLoot(stack, amount);
                 }
-                memory.cycle.next(settings());
+                memory.cycle.next(settings(), rates);
             } catch (RuntimeException error) {
                 working = false; failedTable = table; memory.cycle.reset(); super.setChanged();
                 com.mojang.logging.LogUtils.getLogger().error("{} at {} paused while rolling {}", isTrial() ? "Trial Simulator" : "Loot Generator", worldPosition, memory.table, error);

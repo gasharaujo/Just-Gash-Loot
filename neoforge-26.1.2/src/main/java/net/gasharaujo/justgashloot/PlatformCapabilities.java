@@ -56,11 +56,11 @@ final class PlatformCapabilities {
     };
     final EnergyHandler energy = new EnergyHandler() {
         public long getAmountAsLong() { return machine.energy; }
-        public long getCapacityAsLong() { return 16000; }
+        public long getCapacityAsLong() { return LootRules.energyCapacity; }
         public int insert(int amount, TransactionContext tx) {
             TransferPreconditions.checkNonNegative(amount);
             if (machine.isRemoved()) return 0;
-            int taken = Math.min(amount, 16000 - machine.energy);
+            int taken = Math.min(amount, Math.max(0, LootRules.energyCapacity - machine.energy));
             if (taken > 0) { journal.updateSnapshots(tx); machine.energy += taken; }
             return taken;
         }
