@@ -32,11 +32,11 @@ public final class GenerationCycle {
         if (settings == null || work == 0 && credit == 0) { settings = installed; balance = GenerationBalance.current; }
         if (balance == null) { balance = GenerationBalance.current; lavaFraction = lavaThirds / 3.0; }
         if (credit == 0) {
-            double feCharge = energyFraction + (double) balance.energyPerCycle / balance.feTicks[settings.speed];
+            double feCharge = energyFraction + balance.cost(true) / balance.ticks(true, settings.speed);
             int fe = (int) Math.floor(feCharge + 1e-9);
             if (fuel.takeEnergy(fe)) { paidWithEnergy = true; energyFraction = Math.max(0, feCharge - fe); }
             else {
-                double charge = lavaFraction + (double) balance.lavaPerCycle / balance.lavaTicks[settings.speed];
+                double charge = lavaFraction + balance.cost(false) / balance.ticks(false, settings.speed);
                 int amount = (int) Math.floor(charge + 1e-9);
                 if (!fuel.takeLava(amount)) return false;
                 lavaFraction = Math.max(0, charge - amount);
@@ -47,7 +47,7 @@ public final class GenerationCycle {
         }
         credit--;
         advanced = true;
-        double step = workFraction + (double) WORK / (paidWithEnergy ? balance.feTicks[settings.speed] : balance.lavaTicks[settings.speed]);
+        double step = workFraction + (double) WORK / balance.ticks(paidWithEnergy, settings.speed);
         int whole = (int) Math.floor(step + 1e-9);
         workFraction = Math.max(0, step - whole); work += whole;
         if (work < WORK) return false;
@@ -58,7 +58,7 @@ public final class GenerationCycle {
     public void next(Settings installed) {
         if (!installed.equals(settings) || !balance.sameRates(GenerationBalance.current)) {
             credit = 0; settings = installed; balance = GenerationBalance.current;
-            energyFraction = lavaFraction = 0; lavaThirds = 0;
+            work = 0; workFraction = energyFraction = lavaFraction = 0; lavaThirds = 0;
         }
     }
     public int rolls() { return balance.rolls[settings.quantity]; }

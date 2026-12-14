@@ -76,14 +76,17 @@ final class VerificationScc {
             machine.addGeneratedLoot(new ItemStack(Items.IRON_INGOT), 5);
             check(machine.count(0) == 5 && machine.template(0).is(Items.IRON_INGOT), "Disconnected SCC integration falls back to local storage");
             transferDirections(level, machine, cable, controller, highPos, lowPos);
-            machine.outputs.clear(); machine.upgrades.clearContent();
-            level.setBlockAndUpdate(generator, ModContent.TRIAL_BLOCK.get().defaultBlockState());
-            var simulator = (LootEntity) level.getBlockEntity(generator);
-            invalidate(level);
-            long trialBefore = count(level.getBlockEntity(highPos), Items.DIAMOND);
-            simulator.addGeneratedLoot(new ItemStack(Items.DIAMOND), 3);
-            check(simulator.count(0) == 0 && count(level.getBlockEntity(highPos), Items.DIAMOND) == trialBefore + 3,
-                    "Trial Simulator shares optional SCC deposits through the native network endpoint");
+            var trialBlock = BuiltInRegistries.BLOCK.getOptional(LootRuntime.id("justgashloot:trial_simulator"));
+            if (trialBlock.isPresent()) {
+                machine.outputs.clear(); machine.upgrades.clearContent();
+                level.setBlockAndUpdate(generator, trialBlock.get().defaultBlockState());
+                var simulator = (LootEntity) level.getBlockEntity(generator);
+                invalidate(level);
+                long trialBefore = count(level.getBlockEntity(highPos), Items.DIAMOND);
+                simulator.addGeneratedLoot(new ItemStack(Items.DIAMOND), 3);
+                check(simulator.count(0) == 0 && count(level.getBlockEntity(highPos), Items.DIAMOND) == trialBefore + 3,
+                        "Trial Simulator shares optional SCC deposits through the native network endpoint");
+            }
         } catch (Exception error) { throw new RuntimeException(error); }
         finally {
             for (BlockPos pos : positions) { level.removeBlockEntity(pos); level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()); }

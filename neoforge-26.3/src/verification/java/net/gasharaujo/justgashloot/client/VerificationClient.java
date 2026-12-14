@@ -7,6 +7,9 @@ public final class VerificationClient {
     private static int stage, ticks, wait;
     private static boolean rightClick, leftClick, tabletOpen, pagination, search, selection, tableCapture;
     public static void install() { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> tick()); }
+    static com.mojang.blaze3d.pipeline.RenderTarget renderTarget(Minecraft mc) {
+        return mc.gameRenderer.mainRenderTarget();
+    }
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
@@ -15,7 +18,7 @@ public final class VerificationClient {
         if (Boolean.getBoolean("justgashloot.trialVerification")) { VerificationTrialClient.tick(mc); return; }
         if (Boolean.getBoolean("justgashloot.voidVerification")) { VerificationVoidClient.tick(mc); return; }
         if (Boolean.getBoolean("justgashloot.recipeVerification")) { VerificationJei.tick(mc); return; }
-        mc.getToastManager().clear();
+        mc.gui.toastManager().clear();
         mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         if (++wait < 30) return;
         if (stage == 0) {
@@ -44,31 +47,31 @@ public final class VerificationClient {
             var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
             mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit); stage = 20; wait = 0;
         } else if (stage == 20) {
-            tableCapture = mc.screen == null && TabletSelection.active.equals("justgashloot:verification/basic");
+            tableCapture = ClientScreens.current(mc) == null && TabletSelection.active.equals("justgashloot:verification/basic");
             if (!tableCapture) return;
             mc.options.keyShift.setDown(true); stage = 10; wait = 0;
         } else if (stage == 10) {
             mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); stage = 11; wait = 0;
-        } else if (stage == 11 && mc.screen instanceof TabletScreen screen) {
+        } else if (stage == 11 && ClientScreens.current(mc) instanceof TabletScreen screen) {
             tabletOpen = TabletSelection.active.equals("justgashloot:verification/basic");
             mc.options.keyShift.setDown(false); capture(mc, "jgl-tablet-scale-3.png");
             mc.options.guiScale().set(2); mc.resizeGui(); stage = 12; wait = 0;
-        } else if (stage == 12 && mc.screen instanceof TabletScreen screen) {
+        } else if (stage == 12 && ClientScreens.current(mc) instanceof TabletScreen screen) {
             capture(mc, "jgl-tablet-scale-2.png");
             var next = (net.minecraft.client.gui.components.Button) field(screen, "next");
             for (int i = 0; i < 4; i++) press(next);
             stage = 13; wait = 0;
-        } else if (stage == 13 && mc.screen instanceof TabletScreen screen) {
+        } else if (stage == 13 && ClientScreens.current(mc) instanceof TabletScreen screen) {
             LibraryState state = (LibraryState) field(screen, "state");
             if (state.offset() != 32) return;
             pagination = state.total() == 42;
             ((net.minecraft.client.gui.components.EditBox) field(screen, "search")).setValue("verification/luck"); stage = 14; wait = 0;
-        } else if (stage == 14 && mc.screen instanceof TabletScreen screen) {
+        } else if (stage == 14 && ClientScreens.current(mc) instanceof TabletScreen screen) {
             LibraryState state = (LibraryState) field(screen, "state");
             if (state.tables().size() != 1 || !state.tables().get(0).equals("justgashloot:verification/luck")) return;
             search = true;
             var rows = (net.minecraft.client.gui.components.Button[]) field(screen, "rows"); press(rows[0]); stage = 15; wait = 0;
-        } else if (stage == 15 && mc.screen instanceof TabletScreen screen) {
+        } else if (stage == 15 && ClientScreens.current(mc) instanceof TabletScreen screen) {
             if (!TabletSelection.active.equals("justgashloot:verification/luck")) return;
             selection = true; capture(mc, "jgl-tablet-selected.png"); screen.onClose(); stage = 16; wait = 0;
         } else if (stage == 16) {
@@ -107,5 +110,5 @@ public final class VerificationClient {
     private static void press(net.minecraft.client.gui.components.Button button) {
         button.onPress(new net.minecraft.client.input.MouseButtonInfo(0, 0));
     }
-    private static void capture(Minecraft mc, String name) { Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), 1, result -> System.out.println("JGL_SCREENSHOT " + name)); }
+    private static void capture(Minecraft mc, String name) { Screenshot.grab(mc.gameDirectory, name, renderTarget(mc), 1, result -> System.out.println("JGL_SCREENSHOT " + name)); }
 }

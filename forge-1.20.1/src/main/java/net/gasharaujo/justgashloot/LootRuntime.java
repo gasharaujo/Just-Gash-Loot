@@ -27,6 +27,10 @@ public final class LootRuntime {
         if (player != null) params.withParameter(LootContextParams.THIS_ENTITY, player);
         return table.getRandomItems(params.create(LootContextParamSets.CHEST));
     }
+    static ItemStack vaultKey(Object target) { return null; }
+    static List<ItemStack> rollTrial(ServerLevel level, BlockPos pos, LootTable table, ItemStack key, int luck) {
+        throw new UnsupportedOperationException("Trial Simulator is unavailable on Minecraft 1.20.1");
+    }
     public static ServerPlayer simulate(ServerLevel level, UUID uuid, String name) {
         // A private instance avoids sharing mutable fake-player equipment with other machines or mods.
         return new net.minecraftforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(uuid, name));

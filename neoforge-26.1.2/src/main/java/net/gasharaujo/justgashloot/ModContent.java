@@ -21,6 +21,7 @@ public final class ModContent {
     public static final Supplier<MenuType<LootMenu>> MENU = MENUS.register("loot_generator", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inventory, data) -> new LootMenu(id, inventory)));
     public static final Supplier<MenuType<LootMenu>> TRIAL_MENU = MENUS.register("trial_simulator", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inventory, data) -> new LootMenu(id, inventory, true)));
     public static final List<Supplier<? extends Item>> ALL_ITEMS = new ArrayList<>();
+    static MenuType<LootMenu> menuType(boolean trial) { return (trial ? TRIAL_MENU : MENU).get(); }
     static {
         item("trial_simulator", () -> new BlockItem(TRIAL_BLOCK.get(), props("trial_simulator")));
         item("loot_generator", () -> new BlockItem(BLOCK.get(), props("loot_generator")));

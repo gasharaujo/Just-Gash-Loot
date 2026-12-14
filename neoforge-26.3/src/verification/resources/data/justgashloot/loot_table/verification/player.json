@@ -3,21 +3,19 @@
   "pools": [
     {
       "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "type": "minecraft:player"
-          }
-        }
-      ],
       "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:emerald"
         }
-      ]
+      ],
+      "condition": {
+        "type": "minecraft:entity_properties",
+        "entity": "this",
+        "predicate": {
+          "minecraft:entity_type": "minecraft:player"
+        }
+      }
     }
   ]
 }

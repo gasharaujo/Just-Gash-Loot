@@ -5,6 +5,7 @@ public final class JustGashLoot {
     public JustGashLoot() {
         var bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(SccBridge::initialize));
+        ModConfiguration.register(bus);
         ModContent.register(bus); UiNetwork.register(bus); FilterNetwork.register(bus); ClientInit.register(bus); Protection.register(); TabletNetwork.register(bus); TabletEvents.register(); EnchantedIngredient.register(bus);
         if (Boolean.getBoolean("justgashloot.verification")) {
             try { Class.forName("net.gasharaujo.justgashloot.VerificationMod").getMethod("install").invoke(null); }

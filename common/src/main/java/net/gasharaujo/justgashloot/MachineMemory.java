@@ -8,6 +8,7 @@ final class MachineMemory {
     private static final Gson JSON = new Gson();
     String table = "", ownerName = "", key = "";
     int keyCount = 1;
+    String liquidId = LootPolicy.LAVA;
     UUID owner;
     boolean paused;
     GenerationCycle cycle = new GenerationCycle();
@@ -18,6 +19,7 @@ final class MachineMemory {
         try {
             MachineMemory result = JSON.fromJson(value, MachineMemory.class);
             if (result == null) return new MachineMemory();
+            if (!LootPolicy.validLiquid(result.liquidId)) result.liquidId = LootPolicy.LAVA;
             result.voidRules = VoidRules.restore(result.voidRules);
             if (result.table == null || result.table.length() > 256 || !LootRuntime.validId(result.table)) result.table = "";
             if (result.ownerName == null || result.ownerName.length() > 16) result.ownerName = "";

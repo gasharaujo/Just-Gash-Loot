@@ -8,6 +8,9 @@ public final class VerificationClient {
     private static boolean worldOpened;
     private static boolean rightClick, leftClick, tabletOpen, pagination, search, selection, tableCapture;
     public static void install() { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> tick()); }
+    static com.mojang.blaze3d.pipeline.RenderTarget renderTarget(Minecraft mc) {
+        return mc.getMainRenderTarget();
+    }
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);

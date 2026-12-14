@@ -46,6 +46,7 @@ tasks.withType(Jar).configureEach {
 if (project.hasProperty('verification')) {
     sourceSets.main.java.srcDir('../verification/src/main/java')
     sourceSets.main.java.srcDir('src/verification/java')
+    sourceSets.main.java.exclude('**/VerificationV3Checks.java', '**/VerificationTrialScene.java')
     sourceSets.main.resources.srcDir('src/verification/resources')
 }
 

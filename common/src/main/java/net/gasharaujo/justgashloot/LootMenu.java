@@ -26,7 +26,7 @@ public final class LootMenu extends VersionedMenu {
         this(id, inventory, machine, machine != null && machine.isTrial());
     }
     private LootMenu(int id, Inventory inventory, LootEntity machine, boolean trial) {
-        super((trial ? ModContent.TRIAL_MENU : ModContent.MENU).get(), id);
+        super(ModContent.menuType(trial), id);
         this.machine = machine; this.inventory = inventory; this.trial = trial;
         addDataSlot(new net.minecraft.world.inventory.DataSlot() {
             @Override public int get() { return (machine == null ? paused : machine.paused()) ? 1 : 0; }

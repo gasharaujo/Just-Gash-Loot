@@ -19,6 +19,7 @@ public final class ModContent {
     public static final Supplier<BlockEntityType<LootEntity>> ENTITY = ENTITIES.register("loot_generator", () -> BlockEntityType.Builder.of(LootEntity::new, BLOCK.get()).build(null));
     public static final Supplier<MenuType<LootMenu>> MENU = MENUS.register("loot_generator", () -> net.minecraftforge.common.extensions.IForgeMenuType.create((id, inventory, data) -> new LootMenu(id, inventory)));
     public static final List<Supplier<? extends Item>> ALL_ITEMS = new ArrayList<>();
+    static MenuType<LootMenu> menuType(boolean trial) { return MENU.get(); }
     static {
         item("loot_generator", () -> new BlockItem(BLOCK.get(), props("loot_generator")));
         item("upgrade_base", () -> new Item(props("upgrade_base")));

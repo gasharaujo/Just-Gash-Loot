@@ -22,21 +22,22 @@ final class PlatformCapabilities {
     };
     final IFluidHandler fluids = new IFluidHandler() {
         public int getTanks() { return 1; }
-        public FluidStack getFluidInTank(int tank) { java.util.Objects.checkIndex(tank, 1); return machine.lava == 0 ? FluidStack.EMPTY : new FluidStack(Fluids.LAVA, machine.lava); }
-        public int getTankCapacity(int tank) { java.util.Objects.checkIndex(tank, 1); return 16000; }
-        public boolean isFluidValid(int tank, FluidStack stack) { java.util.Objects.checkIndex(tank, 1); return stack.getFluid() == Fluids.LAVA; }
+        public FluidStack getFluidInTank(int tank) { java.util.Objects.checkIndex(tank, 1); return machine.storedLiquid() == Fluids.EMPTY ? FluidStack.EMPTY : new FluidStack(machine.storedLiquid(), machine.lava); }
+        public int getTankCapacity(int tank) { java.util.Objects.checkIndex(tank, 1); return LootRules.LAVA_CAPACITY; }
+        public boolean isFluidValid(int tank, FluidStack stack) { java.util.Objects.checkIndex(tank, 1); return machine.acceptsLiquid(stack.getFluid()); }
         public int fill(FluidStack stack, FluidAction action) {
             if (!isFluidValid(0, stack) || machine.isRemoved()) return 0;
-            int accepted = Math.min(stack.getAmount(), 16000 - machine.lava);
-            if (accepted > 0 && action.execute()) { machine.lava += accepted; machine.setChanged(); }
+            int accepted = Math.min(stack.getAmount(), machine.liquidSpace());
+            if (accepted > 0 && action.execute()) { machine.fillLiquid(stack.getFluid(), accepted); machine.setChanged(); }
             return accepted;
         }
-        public FluidStack drain(FluidStack stack, FluidAction action) { return stack.getFluid() == Fluids.LAVA ? drain(stack.getAmount(), action) : FluidStack.EMPTY; }
+        public FluidStack drain(FluidStack stack, FluidAction action) { return stack.getFluid() == machine.storedLiquid() ? drain(stack.getAmount(), action) : FluidStack.EMPTY; }
         public FluidStack drain(int amount, FluidAction action) {
             int taken = Math.min(Math.max(0, amount), machine.lava);
-            if (taken == 0 || machine.isRemoved()) return FluidStack.EMPTY;
+            var fluid = machine.storedLiquid();
+            if (taken == 0 || fluid == Fluids.EMPTY || machine.isRemoved()) return FluidStack.EMPTY;
             if (action.execute()) { machine.lava -= taken; machine.setChanged(); }
-            return new FluidStack(Fluids.LAVA, taken);
+            return new FluidStack(fluid, taken);
         }
     };
     final IEnergyStorage energy = new IEnergyStorage() {

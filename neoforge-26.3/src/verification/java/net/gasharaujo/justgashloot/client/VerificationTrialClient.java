@@ -20,20 +20,20 @@ public final class VerificationTrialClient {
             else if(stage==3){duplicate=TabletSelection.active.isEmpty();use(mc,VerificationTrialScene.SECOND);stage=4;wait=0;}
             else if(stage==4){if(!TabletSelection.active.equals("justgashloot:verification/basic"))return;use(mc,VerificationTrialScene.MACHINE);stage=5;wait=0;}
             else if(stage==5){mc.player.connection.sendCommand("jglv3open");stage=6;wait=0;}
-            else if(stage==6 && mc.screen instanceof LootScreen screen){
+            else if(stage==6 && ClientScreens.current(mc) instanceof LootScreen screen){
                 LootMenu menu=screen.getMenu();variant=menu.trial && menu.getSlot(40).mayPlace(new ItemStack(Items.TRIAL_KEY)) && !menu.getSlot(36).mayPlace(new ItemStack(Items.TRIAL_KEY));
                 capture(mc,"trial-gui-empty.png");mc.gameMode.handleContainerInput(menu.containerId,41,0,net.minecraft.world.inventory.ContainerInput.QUICK_MOVE,mc.player); stage=7;wait=0;
             }
-            else if(stage==7 && mc.screen instanceof LootScreen screen){
+            else if(stage==7 && ClientScreens.current(mc) instanceof LootScreen screen){
                 LootMenu menu=screen.getMenu();if(menu.getSlot(40).getItem().getCount()>=64 || menu.counts[0]==0)return;
                 keyPacket=menu.getSlot(40).getItem().is(Items.TRIAL_KEY) && menu.getSlot(40).getItem().getCount()>0;
                 capture(mc,"trial-gui-working.png");mc.gameMode.handleInventoryButtonClick(menu.containerId,0);stage=8;wait=0;
             }
-            else if(stage==8 && mc.screen instanceof LootScreen screen){
+            else if(stage==8 && ClientScreens.current(mc) instanceof LootScreen screen){
                 if(!screen.getMenu().paused)return;pausePacket=true;mc.options.guiScale().set(3);mc.resizeGui();stage=9;wait=0;
             }
-            else if(stage==9 && mc.screen instanceof LootScreen screen){capture(mc,"trial-gui-paused.png");mc.gameMode.handleInventoryButtonClick(screen.getMenu().containerId,0);stage=10;wait=0;}
-            else if(stage==10 && mc.screen instanceof LootScreen screen){if(screen.getMenu().paused)return;mc.player.closeContainer();mc.player.setYRot(180);mc.player.setXRot(14);stage=11;wait=0;}
+            else if(stage==9 && ClientScreens.current(mc) instanceof LootScreen screen){capture(mc,"trial-gui-paused.png");mc.gameMode.handleInventoryButtonClick(screen.getMenu().containerId,0);stage=10;wait=0;}
+            else if(stage==10 && ClientScreens.current(mc) instanceof LootScreen screen){if(screen.getMenu().paused)return;mc.player.closeContainer();mc.player.setYRot(180);mc.player.setXRot(14);stage=11;wait=0;}
             else if(stage==11){capture(mc,"trial-world-states.png");mc.player.connection.sendCommand("jglv3assert");stage=12;wait=0;}
             else if(stage==12){
                 var path=java.nio.file.Path.of("trial-ui-server-results.json");if(!java.nio.file.Files.exists(path))return;
@@ -48,5 +48,5 @@ public final class VerificationTrialClient {
             error.printStackTrace();try{java.nio.file.Files.writeString(java.nio.file.Path.of("trial-ui-results.json"),"{\"passed\":false,\"stage\":"+stage+"}");}catch(Exception ignored){}mc.stop();stage=13;
         }
     }
-    private static void capture(Minecraft mc,String name){Screenshot.grab(mc.gameDirectory,name,mc.getMainRenderTarget(),1,result -> System.out.println("JGL_SCREENSHOT "+name));}
+    private static void capture(Minecraft mc,String name){Screenshot.grab(mc.gameDirectory,name,VerificationClient.renderTarget(mc),1,result -> System.out.println("JGL_SCREENSHOT "+name));}
 }

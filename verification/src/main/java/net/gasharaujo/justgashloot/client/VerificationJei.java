@@ -72,11 +72,11 @@ public final class VerificationJei {
                 check(count == 10, "All ten Quantity and Quality recipes are visible in JEI");
                 show("quantity"); stage = 1; ticks = 0;
             } else if (ticks > 40 && stage == 1) {
-                check(mc.screen != null, "JEI Quantity recipe screen opens");
+                check(ClientScreens.current(mc) != null, "JEI Quantity recipe screen opens");
                 capture(mc, "jgl-jei-quantity.png");
                 show("quality"); stage = 2; ticks = 0;
             } else if (ticks > 40 && stage == 2) {
-                check(mc.screen != null, "JEI Quality recipe screen opens");
+                check(ClientScreens.current(mc) != null, "JEI Quality recipe screen opens");
                 capture(mc, "jgl-jei-quality.png");
                 finish(mc, null); stage = 3;
             }
@@ -86,8 +86,8 @@ public final class VerificationJei {
         for (Method method : Screenshot.class.getMethods()) {
             if (!method.getName().equals("grab")) continue;
             java.util.function.Consumer<Object> callback = value -> {};
-            if (method.getParameterCount() == 4) { method.invoke(null, mc.gameDirectory, name, mc.getMainRenderTarget(), callback); return; }
-            if (method.getParameterCount() == 5) { method.invoke(null, mc.gameDirectory, name, mc.getMainRenderTarget(), 1, callback); return; }
+            if (method.getParameterCount() == 4) { method.invoke(null, mc.gameDirectory, name, VerificationClient.renderTarget(mc), callback); return; }
+            if (method.getParameterCount() == 5) { method.invoke(null, mc.gameDirectory, name, VerificationClient.renderTarget(mc), 1, callback); return; }
         }
         throw new NoSuchMethodException("Screenshot.grab");
     }
