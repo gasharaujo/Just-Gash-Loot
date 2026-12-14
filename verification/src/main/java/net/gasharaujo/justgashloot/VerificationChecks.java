@@ -25,8 +25,18 @@ public final class VerificationChecks {
     }
     public static void run(MinecraftServer server) {
         Throwable failure = null;
-        try { VerificationV2Checks.run(server); VerificationV3Checks.run(server); VerificationVoid.run(server.overworld()); VerificationDelete.run(server.overworld()); VerificationScc.run(server.overworld()); checks(server); }
-        catch (Throwable error) { failure = error; error.printStackTrace(); }
+        LootPolicy policy = LootPolicy.current;
+        try {
+            VerificationBalance.run(server.overworld());
+            LootPolicy.current = new LootPolicy(1, LootPolicy.LAVA, List.of(), List.of(), List.of(), List.of());
+            VerificationV2Checks.run(server);
+            VerificationMod.trialChecks(server);
+            VerificationVoid.run(server.overworld());
+            VerificationDelete.run(server.overworld());
+            VerificationScc.run(server.overworld());
+            checks(server);
+        } catch (Throwable error) { failure = error; error.printStackTrace(); }
+        finally { LootPolicy.current = policy; }
         try {
             StringBuilder report = new StringBuilder("{\n  \"passed\": " + (failure == null) + ",\n  \"checks\": [");
             for (int i = 0; i < passed.size(); i++) report.append(i == 0 ? "\n" : ",\n").append("    \"").append(passed.get(i)).append('"');
@@ -46,7 +56,7 @@ public final class VerificationChecks {
         level.setBlockAndUpdate(pos, ModContent.BLOCK.get().defaultBlockState());
         LootEntity machine = (LootEntity) level.getBlockEntity(pos);
         check(machine != null, "Registered block creates its block entity");
-        check(ModContent.ALL_ITEMS.size() == 25, "Creative catalog contains two machines, 21 upgrades, base and tablet");
+        check(ModContent.ALL_ITEMS.size() == (ModContent.menuType(true) == ModContent.menuType(false) ? 24 : 25), "Creative catalog includes all machines, 21 upgrades, base and tablet");
         check(machine.addGeneratedLoot(new ItemStack(Items.DIAMOND), 2_147_483_649L) == 0, "Server storage accepts counts above 32 bit");
         check(machine.extract(0, Integer.MAX_VALUE, true).getCount() == 64 && machine.count(0) == 2_147_483_649L, "Simulated extraction is capped to native stack size and does not mutate");
         machine.extract(0, 1, false);

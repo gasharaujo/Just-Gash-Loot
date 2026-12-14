@@ -5,7 +5,7 @@ public final class FilterClient {
     public static void receive(FilterState state) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !(mc.player.containerMenu instanceof LootMenu menu) || menu.containerId != state.menu()) return;
-        if (mc.screen instanceof FilterScreen screen) screen.accept(state);
-        else if (state.open() && mc.screen instanceof LootScreen screen) mc.setScreen(new FilterScreen(screen, state));
+        if (ClientScreens.current(mc) instanceof FilterScreen screen) screen.accept(state);
+        else if (state.open() && ClientScreens.current(mc) instanceof LootScreen screen) ClientScreens.open(mc, new FilterScreen(screen, state));
     }
 }

@@ -78,15 +78,17 @@ public final class FilterScreen extends Screen {
         return super.keyPressed(event);
     }
     private int inventorySlot(double x, double y) {
-        int col = (int) ((x - inventoryLeft) / 18), row = y >= inventoryTop + 58 ? 3 : (int) ((y - inventoryTop) / 18);
-        if (x < inventoryLeft || y < inventoryTop || col >= 9 || row >= 4 || y >= inventoryTop + (row == 3 ? 76 : 54)) return -1;
-        if (row == 3 && y < inventoryTop + 58) return -1;
-        return row == 3 ? col : 9 + row * 9 + col;
+        double dx = x - inventoryLeft, dy = y - inventoryTop;
+        if (dx < 0 || dx >= 162 || dy < 0 || dx % 18 >= 16) return -1;
+        int col = (int) (dx / 18);
+        if (dy >= 58 && dy < 74) return col;
+        if (dy >= 54 || dy % 18 >= 16) return -1;
+        return 9 + (int) (dy / 18) * 9 + col;
     }
     private boolean inventoryClick(double x, double y, int button, boolean shift) {
         int slot = inventorySlot(x, y);
         if (slot < 0) return false;
-        if (button == 0 && shift && !minecraft.player.getInventory().getItem(slot).isEmpty()) request(4, Integer.toString(slot));
+        if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && shift && !minecraft.player.getInventory().getItem(slot).isEmpty()) request(4, Integer.toString(slot));
         return true;
     }
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {

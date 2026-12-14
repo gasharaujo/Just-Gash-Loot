@@ -8,7 +8,7 @@
   "item.justgashloot.upgrade_base": "Upgrade Base",
   "item.justgashloot.loot_tablet": "Loot Tablet",
   "item.justgashloot.player_upgrade": "Player Upgrade",
-  "message.justgashloot.large_drop": "This machine will drop more than 300 stacks. Sneak (Shift) to confirm. Lava and FE will be lost.",
+  "message.justgashloot.large_drop": "This machine will drop more than 300 stacks. Sneak (Shift) to confirm. Stored fuel and FE will be lost.",
   "item.justgashloot.energy_upgrade_1": "Energy Upgrade 1",
   "item.justgashloot.energy_upgrade_2": "Energy Upgrade 2",
   "item.justgashloot.energy_upgrade_3": "Energy Upgrade 3",

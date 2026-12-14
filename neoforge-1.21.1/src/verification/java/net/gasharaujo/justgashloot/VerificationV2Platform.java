@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.entity.*;
 final class VerificationV2Platform {
     private static void check(boolean value, String text) { VerificationChecks.check(value, text); }
     private static Item item(String id) { return BuiltInRegistries.ITEM.get(LootRuntime.id(id)); }
-    private static ItemStack enchanted(ServerLevel level, boolean fortune, boolean book, int tier) {
+    static ItemStack enchanted(ServerLevel level, boolean fortune, boolean book, int tier) {
         var enchantment = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(fortune ? net.minecraft.world.item.enchantment.Enchantments.FORTUNE : net.minecraft.world.item.enchantment.Enchantments.LOOTING);
         ItemStack stack = new ItemStack(book ? Items.ENCHANTED_BOOK : fortune ? Items.DIAMOND_PICKAXE : Items.DIAMOND_SWORD);
         if (book) {

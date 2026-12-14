@@ -8,10 +8,13 @@ public final class FilterPlatform {
     public static boolean matches(ItemStack stack, List<String> rules) {
         String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         for (String rule : rules) {
-            if (rule.startsWith("#")) { if (stack.is(TagKey.create(Registries.ITEM, LootRuntime.id(rule.substring(1))))) return true; }
+            if (rule.startsWith("#")) { if (matchesTag(stack, rule)) return true; }
             else if (rule.equals(item)) return true;
         }
         return false;
+    }
+    static boolean matchesTag(ItemStack stack, String rule) {
+        return stack.is(TagKey.create(Registries.ITEM, LootRuntime.id(rule.substring(1))));
     }
     public static List<String> suggestions(String query) {
         String text = query.strip().toLowerCase(Locale.ROOT);

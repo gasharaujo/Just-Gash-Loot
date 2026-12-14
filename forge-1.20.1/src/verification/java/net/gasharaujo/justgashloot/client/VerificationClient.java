@@ -7,6 +7,9 @@ public final class VerificationClient {
     private static int stage, ticks, wait;
     private static boolean rightClick, leftClick, tabletOpen, pagination, search, selection, tableCapture;
     public static void install() { net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent event) -> { if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) tick(); }); }
+    static com.mojang.blaze3d.pipeline.RenderTarget renderTarget(Minecraft mc) {
+        return mc.getMainRenderTarget();
+    }
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);

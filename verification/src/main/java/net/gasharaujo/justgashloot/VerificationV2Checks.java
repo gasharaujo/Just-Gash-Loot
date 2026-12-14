@@ -44,7 +44,12 @@ final class VerificationV2Checks {
         for (int i = 0; i < 20; i++) machine.serverTick();
         check(machine.energy == 16000 && machine.lava == 16000 && machine.memory.cycle.work == 0, "Unavailable datapack table pauses without consuming resources");
         machine.setTable(BASIC);
-        check(cycle(machine) == 24000 && total(machine, Items.DIAMOND) == 2, "Real table generates after four Speed T5 ticks and charges 24000 FE");
+        int spent = cycle(machine);
+        long diamonds = total(machine, Items.DIAMOND);
+        if (spent != 24000 || diamonds != 2) throw new AssertionError("Expected 24000 FE and 2 diamonds, got " + spent + " FE and " + diamonds
+                + " with settings " + machine.settings() + ", work " + machine.memory.cycle.work + ", removed " + machine.isRemoved()
+                + ", actual table " + machine.tableId() + ", entity level " + machine.getLevel());
+        check(true, "Real table generates after four Speed T5 ticks and charges 24000 FE");
         int[] quantities = {2, 3, 5, 6, 8};
         for (int i = 1; i <= 5; i++) {
             machine = fresh(level, BASIC); machine.upgrades.setItem(1, new ItemStack(upgrade(UpgradeItem.Category.QUANTITY, i)));

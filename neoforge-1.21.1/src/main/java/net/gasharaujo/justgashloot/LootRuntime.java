@@ -27,6 +27,9 @@ public final class LootRuntime {
         if (player != null) params.withParameter(LootContextParams.THIS_ENTITY, player);
         return table.getRandomItems(params.create(LootContextParamSets.CHEST));
     }
+    static ItemStack vaultKey(Object target) {
+        return target instanceof net.minecraft.world.level.block.entity.vault.VaultBlockEntity vault ? vault.getConfig().keyItem() : null;
+    }
     public static List<ItemStack> rollTrial(ServerLevel level, BlockPos pos, LootTable table, ItemStack key, int luck) {
         LootParams.Builder params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withLuck(luck);
         return table.getRandomItems(params.create(LootContextParamSets.VAULT));

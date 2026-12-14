@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
 
 public final class Interactions {
     private Interactions() {}
@@ -16,17 +17,23 @@ public final class Interactions {
             if (player.isShiftKeyDown()) Tablets.sync(server, true, "", 0); else Tablets.configure(server, machine);
             return;
         }
-        if (held.is(Items.LAVA_BUCKET)) {
-            if (machine.lava <= LootRules.LAVA_CAPACITY - 1000) {
-                machine.lava += 1000; machine.setChanged();
+        var fuel = LootEntity.liquidFuel();
+        if (fuel != Fluids.EMPTY && fuel.getBucket() != Items.AIR && held.is(fuel.getBucket())) {
+            if (machine.acceptsLiquid(fuel) && machine.liquidSpace() >= 1000) {
+                machine.fillLiquid(fuel, 1000);
+                machine.setChanged();
                 exchange(player, hand, held, new ItemStack(Items.BUCKET));
             }
             return;
         }
         if (held.is(Items.BUCKET) && machine.lava >= 1000) {
-            machine.lava -= 1000; machine.setChanged();
-            exchange(player, hand, held, new ItemStack(Items.LAVA_BUCKET));
-            return;
+            var stored = machine.storedLiquid();
+            if (stored != Fluids.EMPTY && stored.getBucket() != Items.AIR) {
+                machine.lava -= 1000;
+                machine.setChanged();
+                exchange(player, hand, held, new ItemStack(stored.getBucket()));
+                return;
+            }
         }
         Platform.open(player, machine);
     }
@@ -34,6 +41,6 @@ public final class Interactions {
         if (player.getAbilities().instabuild) return;
         held.shrink(1);
         if (held.isEmpty()) player.setItemInHand(hand, result);
-        else if (!player.getInventory().add(result)) player.drop(result, false);
+        else if (!player.getInventory().add(result)) Platform.drop(player, result, false);
     }
 }

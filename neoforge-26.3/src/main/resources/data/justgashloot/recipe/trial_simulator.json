@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KLK"
+  ],
+  "key": {
+    "K": "#justgashloot:trial_keys",
+    "L": "justgashloot:loot_generator"
+  },
+  "result": {
+    "id": "justgashloot:trial_simulator",
+    "count": 1
+  }
+}

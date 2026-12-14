@@ -7,6 +7,8 @@ public final class VerificationMod {
         if (Boolean.getBoolean("justgashloot.uiVerification") && net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) net.gasharaujo.justgashloot.client.VerificationClient.install();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent event) -> { if (!Boolean.getBoolean("justgashloot.uiVerification")) VerificationChecks.run(event.getServer()); });
     }
+    static void trialCommands(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher) { VerificationTrialScene.commands(dispatcher); }
+    static void trialChecks(net.minecraft.server.MinecraftServer server) { VerificationV3Checks.run(server); }
     static ServerPlayer player(ServerLevel level, String name) {
         return net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name));
     }

@@ -114,7 +114,7 @@ def main():
           "item.justgashloot.loot_tablet": "Loot Tablet",
           "item.justgashloot.player_upgrade": "Player Upgrade",
           "tooltip.justgashloot.upgrade_pending": "Initial structure: upgrade effects are not yet enabled.",
-          "message.justgashloot.large_drop": "This machine will drop more than 300 stacks. Sneak (Shift) to confirm. Lava and FE will be lost."}
+          "message.justgashloot.large_drop": "This machine will drop more than 300 stacks. Sneak (Shift) to confirm. Stored fuel and FE will be lost."}
     pt = {"itemGroup.justgashloot": "Just Gash Loot",
           "block.justgashloot.loot_generator": "Gerador de Loot",
           "gui.justgashloot.upgrades": "Upgrades",
@@ -125,7 +125,7 @@ def main():
           "item.justgashloot.loot_tablet": "Tablet de Loot",
           "item.justgashloot.player_upgrade": "Upgrade de Jogador",
           "tooltip.justgashloot.upgrade_pending": "Estrutura inicial: os efeitos dos upgrades ainda não estão ativos.",
-          "message.justgashloot.large_drop": "Esta máquina derrubará mais de 300 pilhas. Agache (Shift) para confirmar. Lava e FE serão perdidos."}
+          "message.justgashloot.large_drop": "Esta máquina derrubará mais de 300 pilhas. Agache (Shift) para confirmar. Combustível líquido e FE serão perdidos."}
     for category, english, portuguese in (("energy", "Energy", "Energia"), ("speed", "Speed", "Velocidade"),
                                           ("quantity", "Quantity", "Quantidade"), ("quality", "Quality", "Qualidade")):
         for tier in range(1, 6):

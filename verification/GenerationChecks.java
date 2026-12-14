@@ -93,6 +93,16 @@ public final class GenerationChecks {
             cycle = new GenerationCycle(); fuel = new Fuel(0, 0); settings = new GenerationCycle.Settings(0, 5, 0, 0);
             for (int i = 0; i < 4; i++) check(cycle.tick(settings, fuel) == (i == 3), "Explicit zero consumption permits free operation");
             check(fuel.feSpent == 0 && fuel.lavaSpent == 0, "Zero consumption never withdraws resources");
+            GenerationBalance.current = new GenerationBalance(24000, 800, 1, defaults.intervals, defaults.lavaTicks,
+                    defaults.feTicks, defaults.rolls, defaults.luck, new GenerationBalance.Multipliers(2, 0.5));
+            for (boolean usesEnergy : new boolean[]{false, true}) {
+                var scaledCycle = new GenerationCycle();
+                var scaledFuel = new Fuel(usesEnergy ? 24000 : 0, 800);
+                int ticks = usesEnergy ? 200 : 400;
+                for (int i = 1; i <= ticks; i++)
+                    check(scaledCycle.tick(new GenerationCycle.Settings(0, 0, 0, 0), scaledFuel) == (i == ticks), "Base speed scales the cycle duration");
+                check(usesEnergy ? scaledFuel.feSpent == 12000 : scaledFuel.lavaSpent == 400, "Base consumption scales the total cost of the faster cycle");
+            }
         } finally { GenerationBalance.current = defaults; }
         System.out.println("PASS: " + checks + " generation checks");
     }

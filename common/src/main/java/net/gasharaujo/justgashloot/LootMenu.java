@@ -26,7 +26,7 @@ public final class LootMenu extends VersionedMenu {
         this(id, inventory, machine, machine != null && machine.isTrial());
     }
     private LootMenu(int id, Inventory inventory, LootEntity machine, boolean trial) {
-        super((trial ? ModContent.TRIAL_MENU : ModContent.MENU).get(), id);
+        super(ModContent.menuType(trial), id);
         this.machine = machine; this.inventory = inventory; this.trial = trial;
         addDataSlot(new net.minecraft.world.inventory.DataSlot() {
             @Override public int get() { return (machine == null ? paused : machine.paused()) ? 1 : 0; }
@@ -108,7 +108,7 @@ public final class LootMenu extends VersionedMenu {
             if (target.isEmpty()) inventory.setItem(button, taken); else target.grow(taken.getCount());
             inventory.setChanged();
         } else if (type.equals("THROW") && getCarried().isEmpty()) {
-            player.drop(machine.extract(slotId, button == 0 ? 1 : template.getMaxStackSize(), false), true);
+            Platform.drop(player, machine.extract(slotId, button == 0 ? 1 : template.getMaxStackSize(), false), true);
         } else if (type.equals("CLONE") && player.getAbilities().instabuild && getCarried().isEmpty()) {
             setCarried(template.copyWithCount(template.getMaxStackSize()));
         }

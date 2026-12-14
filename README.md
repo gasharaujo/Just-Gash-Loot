@@ -1,8 +1,8 @@
 # Just Gash Loot
 
-Mod de Minecraft por **Gasharaujo**, versão **3.0.0**. **All Rights Reserved**.
+Mod de Minecraft por **Gasharaujo**, versão **3.1.0**. **All Rights Reserved**.
 
-O Loot Generator reproduz loot tables capturadas com o Loot Tablet, usando FE ou lava.
+O Loot Generator reproduz loot tables capturadas com o Loot Tablet, usando FE ou um combustível líquido configurável, com lava por padrão.
 Possui armazenamento de grandes contagens e upgrades de economia, velocidade, quantidade,
 luck e contexto de jogador.
 
@@ -12,10 +12,14 @@ Instale o mesmo JAR no cliente e no servidor, escolhendo a versão correspondent
 
 | Minecraft | Loader de referência | Arquivo em `artifacts/` |
 | --- | --- | --- |
-| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-3.0.0.jar` |
-| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-3.0.0.jar` |
+| 1.20.1 | Forge 47.4.10 | `justgashloot-forge-1.20.1-3.1.0.jar` |
+| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-3.1.0.jar` |
+| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-3.1.0.jar` |
+| 26.3 | NeoForge 26.3.0.113 | `justgashloot-neoforge-26.3-3.1.0.jar` |
 
-A versão 1.20.1 permanece na 2.5.0 e não faz parte do desenvolvimento da 3.0.
+O Loot Generator e o Void Filter estão disponíveis nas quatro versões. O Trial
+Simulator requer uma versão de Minecraft com Trial Chambers, disponível nas
+três builds NeoForge desta release.
 
 Jade, Lootr e SCC são opcionais. Referências de integração:
 
@@ -54,10 +58,45 @@ não podem ser aplicadas até voltarem a existir.
 
 ## Configuração e Trial Simulator
 
-A 3.0 adiciona `config/justgashloot-server.toml`, com consumo de FE/lava,
-rate de cada categoria e nível de upgrade e `tablet.capturesRequired` (padrão 1).
-Capturas repetidas na mesma fonte não contam novamente. Progresso e coleções
-existentes são preservados. Os valores de geração abaixo são os padrões da config.
+Edite `justgashloot-server.toml` no diretório `serverconfig/` do mundo
+(Forge 1.20.1 e NeoForge 1.21.1) ou no diretório `config/` da instância
+(NeoForge 26.1.2 e 26.3).
+
+~~~toml
+[generation]
+baseLootMultiplier = 0.5
+baseSpeedMultiplier = 1.0
+baseConsumptionMultiplier = 1.0
+liquidFuel = "minecraft:lava"
+lootMultipliers = ["minecraft:diamond=0.5"]
+
+[voidFilter]
+blacklist = ["minecraft:book", "minecraft:enchanted_book", "minecraft:diamond_sword"]
+whitelist = []
+enchantmentWhitelist = ["minecraft:looting=3"]
+~~~
+
+Os valores de `lootMultipliers` e das listas do filtro são exemplos. Essas listas
+vêm vazias por padrão. O multiplicador de um item ou tag é aplicado à chance já
+ajustada pelo multiplicador base. Assim, uma chance de 3% após o ajuste base cai
+para 1,5% com uma regra de 0,5. Uma regra de item tem prioridade sobre regras de
+tag. Se várias tags corresponderem, vale a primeira da lista. Para um fator menor
+que 1, o mod sorteia se mantém a pilha inteira. Fatores acima de 1 podem repetir a pilha.
+
+A velocidade configura o tempo do ciclo e o consumo configura seu custo em FE
+ou líquido. Os valores por nível de upgrade continuam disponíveis. A chave
+`consumption.lavaPerCycle` mantém o nome usado nas versões anteriores e define o
+custo do líquido selecionado, em mB. Use o ID de um fluido fonte para trocar a
+lava. Se houver outro fluido no tanque, esvazie-o com baldes ou tubos antes de
+abastecer com o novo.
+
+As listas de permissão têm prioridade sobre o filtro do servidor e o filtro de
+cada máquina. Neste exemplo, espadas e livros encantados com Saque III passam.
+`minecraft:looting` permite qualquer nível de Saque. Use `#minecraft:planks` para
+incluir uma tag de itens em uma lista. Os filtros se aplicam aos novos drops.
+
+`tablet.capturesRequired` continua com padrão 1. Capturas repetidas na mesma fonte
+não acrescentam progresso.
 
 O **Trial Simulator** usa a tabela selecionada no tablet e mantém a GUI e as regras
 do gerador. O quinto slot recebe chaves em vez de Player Upgrade: cada ciclo
@@ -74,7 +113,7 @@ Consulte os campos da config e as regras completas em [FEATURES-3.0.0](docs/FEAT
 
 ## Geração e upgrades
 
-Cada execução sorteia novamente a tabela e armazena o resultado. A máquina usa
+Cada execução sorteia novamente a tabela, aplica os multiplicadores de loot e filtra os resultados antes de armazená-los. A máquina usa
 20 ticks por segundo e só trabalha enquanto o chunk estiver carregado.
 
 Cada coluna abaixo corresponde à sua própria categoria de upgrade:

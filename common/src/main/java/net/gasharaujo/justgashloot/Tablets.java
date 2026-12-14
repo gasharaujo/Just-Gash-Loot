@@ -22,8 +22,8 @@ public final class Tablets {
         else if (target instanceof net.minecraft.world.entity.Entity entity) source = "entity:" + entity.getUUID();
         else { message(player, "no_table"); return; }
         String key = ""; int keyCount = 1;
-        if (target instanceof net.minecraft.world.level.block.entity.vault.VaultBlockEntity vault) {
-            var stack = vault.getConfig().keyItem();
+        var stack = LootRuntime.vaultKey(target);
+        if (stack != null) {
             if (stack.isEmpty()) { message(player, "no_table"); return; }
             key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(); keyCount = stack.getCount();
         }

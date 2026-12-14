@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -56,7 +59,7 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
         if (level != null && Platform.clientSide(level)) throw new IllegalStateException("Server only");
         if (amount < 0) throw new IllegalArgumentException("Negative amount");
         if (template.isEmpty()) return amount;
-        if (FilterPlatform.matches(template, memory.voidRules)) return 0;
+        if (LootPolicy.current.discards(template, memory.voidRules)) return 0;
         if (amount > 0 && SccBridge.enabled()) {
             int offered = (int) Math.min(amount, 4096);
             ItemStack remaining = SccBridge.deposit(this, template.copyWithCount(offered));
@@ -74,6 +77,19 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
         ItemStack result = template.copyWithCount(amount);
         if (!simulate && amount > 0) { outputs.extract(slot, amount); setChanged(); }
         return result;
+    }
+    static Fluid liquidFuel() {
+        Fluid fluid = Platform.fluid(LootPolicy.current.liquidFuel);
+        return fluid.defaultFluidState().isSource() ? fluid : Fluids.EMPTY;
+    }
+    Fluid storedLiquid() { return lava == 0 ? Fluids.EMPTY : Platform.fluid(memory.liquidId); }
+    boolean acceptsLiquid(Fluid fluid) {
+        return fluid != Fluids.EMPTY && fluid == liquidFuel() && (lava == 0 || storedLiquid() == fluid);
+    }
+    int liquidSpace() { return LootRules.LAVA_CAPACITY - lava; }
+    void fillLiquid(Fluid fluid, int amount) {
+        memory.liquidId = BuiltInRegistries.FLUID.getKey(fluid).toString();
+        lava += amount;
     }
     public String tableId() { return memory.table; }
     /** Delete one output in constant time, including counts up to Long.MAX_VALUE. */
@@ -143,8 +159,17 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
             if (playerUpgrade && memory.owner == null) return;
             try {
                 boolean completed = memory.cycle.tick(settings(), new GenerationCycle.Fuel() {
-                    public boolean takeEnergy(int amount) { if (energy < amount || energy == 0 && memory.cycle.balance.energyPerCycle > 0) return false; energy -= amount; return true; }
-                    public boolean takeLava(int amount) { if (lava < amount || lava == 0 && memory.cycle.balance.lavaPerCycle > 0) return false; lava -= amount; return true; }
+                    public boolean takeEnergy(int amount) {
+                        if (energy < amount || energy == 0 && memory.cycle.balance.cost(true) > 0) return false;
+                        energy -= amount;
+                        return true;
+                    }
+                    public boolean takeLava(int amount) {
+                        if (memory.cycle.balance.cost(false) == 0) return true;
+                        if (lava < amount || !acceptsLiquid(storedLiquid())) return false;
+                        lava -= amount;
+                        return true;
+                    }
                 });
                 // A starved clock returns without any work, including a missing fractional payment.
                 working = memory.cycle.advanced;
@@ -157,7 +182,12 @@ public final class LootEntity extends VersionedEntity implements MenuProvider {
                     results.addAll(isTrial() ? LootRuntime.rollTrial(server, worldPosition, table, upgrades.getItem(4), memory.cycle.luck())
                             : LootRuntime.roll(server, worldPosition, table, context, memory.cycle.luck()));
                 if (isTrial()) upgrades.removeItem(4, memory.keyCount);
-                for (ItemStack stack : results) if (!stack.isEmpty()) addGeneratedLoot(stack, stack.getCount());
+                LootPolicy policy = LootPolicy.current;
+                for (ItemStack stack : results) {
+                    if (stack.isEmpty()) continue;
+                    long amount = policy.scaledAmount(stack, server.getRandom());
+                    if (amount > 0) addGeneratedLoot(stack, amount);
+                }
                 memory.cycle.next(settings());
             } catch (RuntimeException error) {
                 working = false; failedTable = table; memory.cycle.reset(); super.setChanged();
