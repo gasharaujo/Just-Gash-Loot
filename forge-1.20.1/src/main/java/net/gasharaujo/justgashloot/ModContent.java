@@ -15,12 +15,18 @@ public final class ModContent {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "justgashloot");
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, "justgashloot");
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "justgashloot");
+    private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> RECIPES =
+            DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.RECIPE_SERIALIZERS, "justgashloot");
+    static final Supplier<net.minecraft.world.item.crafting.RecipeSerializer<GeneratorRecipe>> GENERATOR_RECIPE =
+            RECIPES.register("loot_generator", GeneratorRecipe.Serializer::new);
     public static final Supplier<LootBlock> BLOCK = BLOCKS.register("loot_generator", () -> new LootBlock(BlockBehaviour.Properties.of().strength(3.0F, 6.0F)));
     public static final Supplier<BlockEntityType<LootEntity>> ENTITY = ENTITIES.register("loot_generator", () -> BlockEntityType.Builder.of(LootEntity::new, BLOCK.get()).build(null));
     public static final Supplier<MenuType<LootMenu>> MENU = MENUS.register("loot_generator", () -> net.minecraftforge.common.extensions.IForgeMenuType.create((id, inventory, data) -> new LootMenu(id, inventory)));
     public static final List<Supplier<? extends Item>> ALL_ITEMS = new ArrayList<>();
+    public static final Supplier<Item> CORE = ITEMS.register("loot_core", () -> new Item(props("loot_core")));
     static MenuType<LootMenu> menuType(boolean trial) { return MENU.get(); }
     static {
+        ALL_ITEMS.add(CORE);
         item("loot_generator", () -> new BlockItem(BLOCK.get(), props("loot_generator")));
         item("upgrade_base", () -> new Item(props("upgrade_base")));
         item("loot_tablet", () -> new TabletItem(props("loot_tablet")));
@@ -38,7 +44,7 @@ public final class ModContent {
     private static Item.Properties props(String name) { return new Item.Properties(); }
     private static void item(String name, Supplier<? extends Item> factory) { ALL_ITEMS.add(ITEMS.register(name, factory)); }
     static void register(net.minecraftforge.eventbus.api.IEventBus bus) {
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus); TABS.register(bus);
+        RECIPES.register(bus); BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus); TABS.register(bus);
 
     }
 }

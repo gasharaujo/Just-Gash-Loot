@@ -13,6 +13,8 @@ public final class VerificationClient {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
+        if (ticks == 0 && Boolean.getBoolean("justgashloot.quietVerification"))
+            org.lwjgl.glfw.GLFW.glfwHideWindow(mc.getWindow().getWindow());
         if (++ticks > 5000) { System.out.println("JGL_UI_FAIL timeout"); mc.stop(); return; }
         if (mc.player == null || mc.level == null) return;
         if (Boolean.getBoolean("justgashloot.voidVerification")) { VerificationVoidClient.tick(mc); return; }

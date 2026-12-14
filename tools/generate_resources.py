@@ -4,6 +4,9 @@ import json
 import os
 import shutil
 import subprocess
+import math
+import struct
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMON = ROOT / "common/src/main/resources"
@@ -41,7 +44,7 @@ def generate_recipes(module):
             "requirements": [["has_material", "has_recipe"]], "rewards": {"recipes": [f"justgashloot:{name}"]}})
 
     recipe("loot_tablet", ["nnn", "cac", "nnn"], {"n": "minecraft:iron_nugget", "c": "minecraft:cyan_stained_glass_pane", "a": "minecraft:light_blue_stained_glass_pane"})
-    recipe("loot_generator", ["frf", "btb", "frf"], {"f": "minecraft:iron_ingot", "r": "minecraft:redstone", "b": "minecraft:chest", "t": "justgashloot:loot_tablet"})
+    write_json(directory / "loot_generator.json", {"type": "justgashloot:loot_generator"})
     recipe("trial_simulator", ["KLK"], {"K": "#justgashloot:trial_keys" if modern else {"tag": "justgashloot:trial_keys"}, "L": "justgashloot:loot_generator"})
     recipe("upgrade_base", ["nMn", "MUM", "nMn"], {"n": "minecraft:iron_nugget", "M": "minecraft:polished_deepslate", "U": "minecraft:redstone_block"})
     metals = ["iron_block", "gold_block", "diamond_block", "emerald_block", "crying_obsidian"]
@@ -52,6 +55,50 @@ def generate_recipes(module):
                 "n": corner, "M": f"minecraft:{metal}",
                 "U": "justgashloot:upgrade_base" if tier == 1 else f"justgashloot:{category}_upgrade_{tier - 1}"})
     recipe("player_upgrade", ["nMn", "MUM", "nMn"], {"n": "minecraft:nether_star", "M": "minecraft:iron_block", "U": "justgashloot:upgrade_base"})
+
+
+def generate_core(assets):
+    """Draw a rotating pixel-art chest. Each frame shares a fixed isometric camera."""
+    frames = 24
+    size = 32
+    pixels = bytearray()
+    # The local front points toward the camera at the start of the animation.
+    for frame in range(frames):
+        angle = -frame * math.tau / frames
+        sine, cosine = math.sin(angle), math.cos(angle)
+        for row in range(size):
+            pixels.append(0)  # PNG scanline filter.
+            for col in range(size):
+                sx = (col + 0.5 - size / 2) / (size * .29)
+                sy = (row + 0.5 - size / 2) / (size * .29)
+                # Trace from the viewer through each pixel, into the rotated box.
+                color = (0, 0, 0, 0)
+                for step in range(90):
+                    depth = 1.8 - step * .04
+                    x = sx * cosine - depth * sine
+                    z = sx * sine + depth * cosine
+                    y = -sy + depth * .48
+                    if abs(x) > .84 or abs(z) > .68 or not -.67 <= y <= .64:
+                        continue
+                    if z > .60 and abs(x) < .14 and .00 < y < .38:
+                        color = (255, 204, 92, 255)
+                    elif abs(y - .20) < .065 or y < -.58:
+                        color = (57, 30, 17, 255)
+                    elif y > .55:
+                        color = (235, 161, 73, 255)
+                    elif abs(x) > .76 or abs(z) > .60:
+                        color = (163, 88, 36, 255) if abs(x) > .76 else (198, 109, 46, 255)
+                    else:
+                        color = (130, 69, 29, 255)
+                    break
+                pixels.extend(color)
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    texture = assets / "textures/item/loot_core.png"
+    texture.write_bytes(bytes.fromhex("89504e470d0a1a0a")
+                        + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size * frames, 8, 6, 0, 0, 0))
+                        + chunk(b"IDAT", zlib.compress(pixels, 9)) + chunk(b"IEND", b""))
+    write_json(texture.with_suffix(".png.mcmeta"), {"animation": {"frametime": 2}})
 
 
 def main():
@@ -96,13 +143,29 @@ def main():
             "textures": {"front": f"minecraft:block/vault_front_{suffix}", "side": f"minecraft:block/vault_side_{suffix}",
                          "top": "minecraft:block/smithing_table_top", "bottom": "minecraft:block/smithing_table_bottom"}})
     write_json(assets / "models/item/trial_simulator.json", {"parent": "justgashloot:block/trial_simulator"})
-    items = [name.split("/")[1] for name in textures if name.startswith("item/")]
+    generate_core(assets)
+    items = ["loot_core", *(name.split("/")[1] for name in textures if name.startswith("item/"))]
     for name in items:
         write_json(assets / f"models/item/{name}.json", {
             "parent": "minecraft:item/generated", "textures": {"layer0": f"justgashloot:item/{name}"}})
     for name in ["loot_generator", "trial_simulator", *items]:
         write_json(ROOT / "neoforge-26.1.2/src/main/resources/assets/justgashloot/items" / f"{name}.json", {
             "model": {"type": "minecraft:model", "model": f"justgashloot:item/{name}"}})
+
+    write_json(ROOT / "neoforge-26.3/src/main/resources/assets/justgashloot/items/loot_core.json", {
+        "model": {"type": "minecraft:model", "model": "justgashloot:item/loot_core"}})
+    for module in ("forge-1.20.1", *MODULES, "neoforge-26.3"):
+        resource = ROOT / module / "src/main/resources/data"
+        forge = module.startswith("forge-")
+        tags = "tags/items" if forge else "tags/item"
+        recipes = "recipes" if forge else "recipe"
+        write_json(resource / "justgashloot" / recipes / "loot_generator.json", {"type": "justgashloot:loot_generator"})
+        write_json(resource / "justgashloot" / tags / "lootgenerator_materials.json", {"replace": False, "values": [
+            "justgashloot:loot_core", "minecraft:echo_shard", "minecraft:heart_of_the_sea", "minecraft:nether_star",
+            "minecraft:totem_of_undying", "minecraft:turtle_egg", "minecraft:torchflower", "minecraft:pitcher_plant",
+            "minecraft:sniffer_egg", "minecraft:netherite_upgrade_smithing_template", "minecraft:dragon_head"]})
+        write_json(resource / "minecraft" / tags / "storage_blocks.json", {"replace": False, "values": [
+            {"id": "#c:storage_blocks", "required": False}, {"id": "#forge:storage_blocks", "required": False}]})
 
     en = {"itemGroup.justgashloot": "Just Gash Loot",
           "block.justgashloot.loot_generator": "Loot Generator",
@@ -158,6 +221,12 @@ def main():
         "gui.justgashloot.void.input": ("Search item or #tag", "Buscar item ou #tag"),
         "gui.justgashloot.void.add": ("Add", "Adicionar"),
         "gui.justgashloot.void.remove": ("Click to remove", "Clique para remover"),
+        "item.justgashloot.loot_core": ("Loot Core", "Núcleo de Loot"),
+        "gui.justgashloot.jei.catalog": ("Loot Generator outputs", "Saídas do Gerador de Loot"),
+        "gui.justgashloot.jei.outputs": ("Possible items", "Itens possíveis"),
+        "gui.justgashloot.void.whitelist": ("Whitelist", "Permitir"),
+        "gui.justgashloot.void.blacklist": ("Blacklist", "Bloquear"),
+        "gui.justgashloot.void.allow_help": ("IDs, #tags or @enchantment=level.", "IDs, #tags ou @encantamento=nível."),
         "gui.justgashloot.void.help": ("IDs or #tags. Tab completes.", "IDs ou #tags. Tab completa."),
         "gui.justgashloot.void.inventory": ("Inventory (Shift-click adds)", "Inventário (Shift+clique)"),
         "gui.justgashloot.power.help": ("ON: running / OFF: paused. Click to toggle.", "ON: gerando / OFF: pausado. Clique para alternar."),

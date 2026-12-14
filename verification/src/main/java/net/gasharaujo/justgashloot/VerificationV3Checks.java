@@ -28,7 +28,7 @@ public final class VerificationV3Checks {
         machine.upgrades.setItem(0, new ItemStack(upgrade(UpgradeItem.Category.SPEED, 5)));
         return machine;
     }
-    private static void cycle(LootEntity machine) { for (int i = 0; i < 4; i++) { machine.energy = 16000; machine.serverTick(); } }
+    private static void cycle(LootEntity machine) { for (int i = 0; i < 4; i++) { machine.energy = 40000; machine.serverTick(); } }
     public static void run(MinecraftServer server) {
         ServerLevel level = server.overworld();
         check(ModConfiguration.ENERGY.get() == GenerationBalance.current.energyPerCycle && ModConfiguration.CAPTURES.get() == 1,
@@ -36,8 +36,8 @@ public final class VerificationV3Checks {
         check(TrialKeys.accepts(new ItemStack(Items.TRIAL_KEY)) && TrialKeys.accepts(new ItemStack(Items.OMINOUS_TRIAL_KEY)), "Both vanilla Trial Keys are accepted without integration mods");
         LootEntity machine = fresh(level);
         check(machine != null && machine.isTrial() && !machine.getBlockState().getValue(TrialBlock.OPERATING), "Trial Simulator creates its entity in the grey idle state");
-        machine.energy = 16000; machine.serverTick();
-        check(machine.energy == 16000 && machine.memory.cycle.work == 0, "Missing key prevents fuel use and progress");
+        machine.energy = 40000; machine.serverTick();
+        check(machine.energy == 40000 && machine.memory.cycle.work == 0, "Missing key prevents fuel use and progress");
         var player = VerificationMod.player(level, "JglV3Tester"); player.setPos(20.5, 80.5, .5); player.getInventory().clearContent();
         var menu = new LootMenu(303, player.getInventory(), machine); player.containerMenu = menu;
         check(menu.trial && menu.getType() == ModContent.TRIAL_MENU.get(), "Simulator menu type tells the client which fifth-slot rules to use");
@@ -46,27 +46,27 @@ public final class VerificationV3Checks {
         check(!menu.getSlot(36).mayPlace(new ItemStack(Items.TRIAL_KEY)), "Keys cannot enter general upgrade slots");
         player.getInventory().setItem(9, new ItemStack(Items.TRIAL_KEY, 64)); menu.quickMoveStack(player, 41);
         check(machine.upgrades.getItem(4).getCount() == 64 && player.getInventory().getItem(9).isEmpty() && machine.memory.owner == null, "Shift-click transfers all keys without binding a Player Upgrade owner");
-        machine.energy = 16000; machine.serverTick();
+        machine.energy = 40000; machine.serverTick();
         check(machine.getBlockState().getValue(TrialBlock.OPERATING) && machine.upgrades.getItem(4).getCount() == 64, "Working simulator turns blue without consuming a key before completion");
         var restored = VerificationMod.roundTrip(machine); restored.setLevel(level);
         check(restored.isTrial() && restored.upgrades.getItem(4).getCount() == 64 && restored.memory.cycle.work == 600, "Native save preserves simulator type, key stack and partial progress");
         machine.setPaused(true); int before = machine.energy; int work = machine.memory.cycle.work; machine.serverTick();
         check(!machine.getBlockState().getValue(TrialBlock.OPERATING) && machine.energy == before && machine.memory.cycle.work == work, "Pause immediately greys the simulator and preserves fuel, keys and progress");
-        machine.setPaused(false); for (int i = 0; i < 3; i++) { machine.energy = 16000; machine.serverTick(); }
+        machine.setPaused(false); for (int i = 0; i < 3; i++) { machine.energy = 40000; machine.serverTick(); }
         check(machine.upgrades.getItem(4).getCount() == 63 && machine.count(0) == 2, "Completed cycle consumes exactly one key and stores the loot");
         machine = fresh(level); machine.upgrades.setItem(4, new ItemStack(Items.TRIAL_KEY, 2));
         machine.upgrades.setItem(1, new ItemStack(upgrade(UpgradeItem.Category.QUANTITY, 5))); cycle(machine);
         check(machine.count(0) == 16 && machine.upgrades.getItem(4).getCount() == 1, "Quantity keeps generator rules: eight rolls share one cycle and one key");
         machine.upgrades.removeItem(4, 1); before = machine.energy; machine.serverTick();
         check(machine.energy == before && !machine.getBlockState().getValue(TrialBlock.OPERATING), "Removing the last key greys the block without another fuel charge");
-        machine = fresh(level); machine.upgrades.setItem(4, new ItemStack(Items.TRIAL_KEY)); machine.setTable(OMINOUS); machine.energy = 16000; machine.serverTick();
-        check(machine.energy == 16000 && machine.upgrades.getItem(4).getCount() == 1, "Ominous vault reward rejects a normal key before spending resources");
+        machine = fresh(level); machine.upgrades.setItem(4, new ItemStack(Items.TRIAL_KEY)); machine.setTable(OMINOUS); machine.energy = 40000; machine.serverTick();
+        check(machine.energy == 40000 && machine.upgrades.getItem(4).getCount() == 1, "Ominous vault reward rejects a normal key before spending resources");
         machine.upgrades.setItem(4, new ItemStack(Items.OMINOUS_TRIAL_KEY)); cycle(machine);
         check(machine.upgrades.getItem(4).isEmpty() && java.util.stream.IntStream.range(0,36).anyMatch(i -> machineCount(level, i) > 0), "Real ominous vault table rolls successfully using its matching key");
         machine = fresh(level); machine.setTable(NORMAL); machine.upgrades.setItem(4, new ItemStack(Items.TRIAL_KEY)); cycle(machine);
         check(machine.upgrades.getItem(4).isEmpty() && java.util.stream.IntStream.range(0,36).anyMatch(i -> machineCount(level, i) > 0), "Real normal vault table rolls successfully using a normal key");
-        machine = fresh(level); machine.setTable("justgashloot:removed/table"); machine.upgrades.setItem(4, new ItemStack(Items.TRIAL_KEY, 8)); machine.energy = 16000; machine.serverTick();
-        check(machine.energy == 16000 && machine.upgrades.getItem(4).getCount() == 8, "Unavailable loot table consumes neither keys nor fuel");
+        machine = fresh(level); machine.setTable("justgashloot:removed/table"); machine.upgrades.setItem(4, new ItemStack(Items.TRIAL_KEY, 8)); machine.energy = 40000; machine.serverTick();
+        check(machine.energy == 40000 && machine.upgrades.getItem(4).getCount() == 8, "Unavailable loot table consumes neither keys nor fuel");
         machine = fresh(level); machine.upgrades.setItem(4, new ItemStack(Items.TRIAL_KEY)); machine.serverTick();
         check(!machine.getBlockState().getValue(TrialBlock.OPERATING), "Fuel starvation keeps the simulator grey");
         machine.setVoidRules(List.of("minecraft:diamond")); cycle(machine);

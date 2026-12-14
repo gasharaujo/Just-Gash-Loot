@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:storage_blocks",
+      "required": false
+    },
+    {
+      "id": "#forge:storage_blocks",
+      "required": false
+    }
+  ]
+}

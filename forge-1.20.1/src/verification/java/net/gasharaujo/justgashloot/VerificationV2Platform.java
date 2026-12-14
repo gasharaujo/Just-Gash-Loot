@@ -26,6 +26,10 @@ final class VerificationV2Platform {
         return (ShapedRecipe) value;
     }
     private static List<ItemStack> ingredients(ServerLevel level, String name) {
+        if (name.equals("loot_generator")) return List.of(
+                new ItemStack(Items.IRON_INGOT), new ItemStack(Items.ECHO_SHARD), new ItemStack(Items.IRON_INGOT),
+                new ItemStack(Items.CHEST), new ItemStack(item("justgashloot:loot_tablet")), new ItemStack(Items.CHEST),
+                new ItemStack(Items.IRON_INGOT), new ItemStack(Items.ECHO_SHARD), new ItemStack(Items.IRON_INGOT));
         String path = "/data/justgashloot/recipes/" + name + ".json";
         try (var stream = VerificationV2Platform.class.getResourceAsStream(path)) {
             if (stream == null) throw new IllegalStateException(path);
@@ -60,7 +64,12 @@ final class VerificationV2Platform {
             var menu = new net.minecraft.world.inventory.CraftingMenu(102, player.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(level, new BlockPos(12, 80, 0))); player.containerMenu = menu;
             for (int i = 0; i < 9; i++) menu.getSlot(i + 1).set(stacks.get(i).copy());
             menu.quickMoveStack(player, 0);
-            check(java.util.stream.IntStream.range(1, 10).allMatch(i -> menu.getSlot(i).getItem().isEmpty()) && player.getInventory().contains(new ItemStack(item("justgashloot:" + name))), "Vanilla crafting consumes every ingredient once for " + name);
+            boolean reusable = name.equals("loot_generator");
+            check(java.util.stream.IntStream.range(1, 10).allMatch(i -> reusable && i == 5
+                            ? menu.getSlot(i).getItem().is(item("justgashloot:loot_tablet")) : menu.getSlot(i).getItem().isEmpty())
+                            && player.getInventory().contains(new ItemStack(item("justgashloot:" + name))),
+                    reusable ? "Actual crafting returns the Loot Tablet and consumes other ingredients"
+                            : "Vanilla crafting consumes every ingredient once for " + name);
         }
         for (String category : List.of("quantity", "quality")) {
             boolean fortune = category.equals("quantity"); var stacks = ingredients(level, category + "_upgrade_1"); var recipe = recipe(level, category + "_upgrade_1");

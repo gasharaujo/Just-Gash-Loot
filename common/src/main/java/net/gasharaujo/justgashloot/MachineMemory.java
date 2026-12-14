@@ -13,6 +13,7 @@ final class MachineMemory {
     boolean paused;
     GenerationCycle cycle = new GenerationCycle();
     java.util.List<String> voidRules = new java.util.ArrayList<>();
+    java.util.List<String> voidAllowed = new java.util.ArrayList<>();
     String encode() { return JSON.toJson(this); }
     static MachineMemory decode(String value) {
         if (value.isEmpty()) return new MachineMemory();
@@ -21,6 +22,7 @@ final class MachineMemory {
             if (result == null) return new MachineMemory();
             if (!LootPolicy.validLiquid(result.liquidId)) result.liquidId = LootPolicy.LAVA;
             result.voidRules = VoidRules.restore(result.voidRules);
+            result.voidAllowed = VoidRules.restore(result.voidAllowed, true);
             if (result.table == null || result.table.length() > 256 || !LootRuntime.validId(result.table)) result.table = "";
             if (result.ownerName == null || result.ownerName.length() > 16) result.ownerName = "";
             if (result.key == null || !LootRuntime.validId(result.key)) result.key = "";

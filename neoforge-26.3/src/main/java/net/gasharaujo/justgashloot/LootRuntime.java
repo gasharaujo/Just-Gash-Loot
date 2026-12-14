@@ -21,6 +21,22 @@ public final class LootRuntime {
         LootTable table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id(value)));
         return table == LootTable.EMPTY ? null : table;
     }
+    static com.google.gson.JsonElement encode(ServerLevel level, LootTable table) {
+        var ops = level.getServer().reloadableRegistries().lookup().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+        return LootTable.DIRECT_CODEC.encodeStart(ops, table).result().orElse(null);
+    }
+    static List<String> tables(ServerLevel level) { return level.getServer().reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(key -> key.identifier().toString()).toList(); }
+    static boolean generatorTable(String id, LootTable table) {
+        return table.getParamSet().equals(LootContextParamSets.CHEST)
+                || id.contains(":chests/") || id.contains(":archaeology/");
+    }
+    static net.minecraft.world.item.Item lootItem(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(LootRuntime.id(id));
+    }
+    static java.util.stream.Stream<net.minecraft.world.item.Item> tagItems(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(tag).stream()
+                .flatMap(net.minecraft.core.HolderSet::stream).map(net.minecraft.core.Holder::value);
+    }
     public static List<ItemStack> roll(ServerLevel level, BlockPos pos, LootTable table, ServerPlayer player, int luck) {
         LootParams.Builder params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                 .withLuck(luck + (player == null ? 0 : player.getLuck()));

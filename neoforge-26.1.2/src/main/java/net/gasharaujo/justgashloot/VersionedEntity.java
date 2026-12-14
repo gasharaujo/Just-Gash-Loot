@@ -15,7 +15,7 @@ abstract class VersionedEntity extends net.minecraft.world.level.block.entity.Bl
         self.loadLoot(in.read("Loot", StoredLoot.CODEC.listOf()).orElse(java.util.List.of()));
         self.loadUpgrades(in.read("Upgrades", StoredLoot.CODEC.listOf()).orElse(java.util.List.of()));
         self.lava = Math.max(0, Math.min(16000, in.getIntOr("Lava", 0)));
-        self.energy = Math.max(0, Math.min(16000, in.getIntOr("Energy", 0)));
+        self.energy = Math.max(0, in.getIntOr("Energy", 0));
     }
     @Override public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         ((LootEntity) this).dropContents(); super.preRemoveSideEffects(pos, state);

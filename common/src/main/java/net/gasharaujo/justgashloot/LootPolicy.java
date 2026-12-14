@@ -17,7 +17,7 @@ final class LootPolicy {
     final String liquidFuel;
     private final List<String> blacklist, whitelist;
     private final Map<String, Double> itemRates = new LinkedHashMap<>(), tagRates = new LinkedHashMap<>();
-    private final List<EnchantmentRule> enchantments = new ArrayList<>();
+    private final List<VoidRules.EnchantmentRule> enchantments = new ArrayList<>();
 
     LootPolicy(double base, String liquidFuel, List<? extends String> blacklist, List<? extends String> whitelist,
                List<? extends String> enchantments, List<? extends String> rates) {
@@ -25,7 +25,7 @@ final class LootPolicy {
         this.liquidFuel = VoidRules.normalize(liquidFuel);
         this.blacklist = blacklist.stream().map(VoidRules::normalize).distinct().toList();
         this.whitelist = whitelist.stream().map(VoidRules::normalize).distinct().toList();
-        for (String entry : enchantments) this.enchantments.add(EnchantmentRule.parse(entry));
+        for (String entry : enchantments) this.enchantments.add(VoidRules.EnchantmentRule.parse(entry));
         for (String entry : rates) {
             int split = entry.indexOf('=');
             String id = VoidRules.normalize(entry.substring(0, split));
@@ -34,10 +34,18 @@ final class LootPolicy {
         }
     }
 
-    boolean discards(ItemStack stack, List<String> machineRules) {
+    boolean discards(ItemStack stack, List<String> machineRules) { return discards(stack, machineRules, List.of()); }
+
+    boolean discards(ItemStack stack, List<String> machineRules, List<String> allowed) {
         if ((!blacklist.isEmpty() && FilterPlatform.matches(stack, blacklist)) || FilterPlatform.matches(stack, machineRules)) {
             if (FilterPlatform.matches(stack, whitelist)) return false;
-            for (EnchantmentRule enchantment : enchantments) {
+            for (String rule : allowed) {
+                if (rule.startsWith("@")) {
+                    VoidRules.EnchantmentRule enchantment = VoidRules.EnchantmentRule.parse(rule.substring(1));
+                    if (Platform.hasEnchantment(stack, enchantment.id(), enchantment.level())) return false;
+                } else if (FilterPlatform.matches(stack, List.of(rule))) return false;
+            }
+            for (VoidRules.EnchantmentRule enchantment : enchantments) {
                 if (Platform.hasEnchantment(stack, enchantment.id(), enchantment.level())) return false;
             }
             return true;
@@ -70,7 +78,7 @@ final class LootPolicy {
     }
     static boolean validEnchantment(Object value) {
         if (!(value instanceof String text)) return false;
-        try { EnchantmentRule.parse(text); return true; }
+        try { VoidRules.EnchantmentRule.parse(text); return true; }
         catch (IllegalArgumentException invalid) { return false; }
     }
     static boolean validMultiplier(Object value) {
@@ -83,13 +91,4 @@ final class LootPolicy {
         } catch (NumberFormatException invalid) { return false; }
     }
 
-    private record EnchantmentRule(String id, int level) {
-        static EnchantmentRule parse(String text) {
-            int split = text.indexOf('=');
-            String id = VoidRules.normalize(split < 0 ? text : text.substring(0, split));
-            int level = split < 0 ? 0 : Integer.parseInt(text.substring(split + 1).strip());
-            if (!validLiquid(id) || split >= 0 && level <= 0) throw new IllegalArgumentException("Invalid enchantment rule");
-            return new EnchantmentRule(id, level);
-        }
-    }
 }

@@ -14,6 +14,8 @@ public final class VerificationClient {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
+        if (ticks == 0 && Boolean.getBoolean("justgashloot.quietVerification"))
+            org.lwjgl.glfw.GLFW.glfwHideWindow(mc.getWindow().getWindow());
         if (++ticks > 5000) { System.out.println("JGL_UI_FAIL timeout"); mc.stop(); return; }
         if (!worldOpened && ticks >= 40 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             worldOpened = true;
@@ -22,6 +24,7 @@ public final class VerificationClient {
         if (mc.player == null || mc.level == null) return;
         if (Boolean.getBoolean("justgashloot.trialVerification")) { VerificationTrialClient.tick(mc); return; }
         if (Boolean.getBoolean("justgashloot.voidVerification")) { VerificationVoidClient.tick(mc); return; }
+        if (Boolean.getBoolean("justgashloot.recipeVerification")) { VerificationJei.tick(mc); return; }
         mc.getToasts().clear();
         mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
         if (++wait < 30) return;

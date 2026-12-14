@@ -28,7 +28,7 @@ public final class VerificationTrialScene {
             }
             level.setBlockAndUpdate(MACHINE,ModContent.TRIAL_BLOCK.get().defaultBlockState());
             level.setBlockAndUpdate(MACHINE.offset(-2,0,0),ModContent.TRIAL_BLOCK.get().defaultBlockState());
-            var machine=(LootEntity)level.getBlockEntity(MACHINE); machine.energy=16000;
+            var machine=(LootEntity)level.getBlockEntity(MACHINE); machine.energy=40000;
             for(var supplier:ModContent.ALL_ITEMS) if(supplier.get() instanceof UpgradeItem item && item.category==UpgradeItem.Category.ENERGY && item.tier==5)
                 machine.upgrades.setItem(0,new ItemStack(item));
             for(var pos:List.of(FIRST,SECOND)) {

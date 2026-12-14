@@ -6,6 +6,9 @@ final class ClientInit {
     }
     private static final class ClientOnly {
         static void register(net.minecraftforge.eventbus.api.IEventBus bus) {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(
+                    (net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
+                            net.gasharaujo.justgashloot.client.LootCatalogClient.clear());
             bus.addListener((net.minecraftforge.client.event.RegisterKeyMappingsEvent event) -> {
                 event.register(net.gasharaujo.justgashloot.client.LootKeys.DELETE_OUTPUT);
             });

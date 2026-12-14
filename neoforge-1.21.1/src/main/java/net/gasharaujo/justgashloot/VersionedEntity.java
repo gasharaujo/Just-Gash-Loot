@@ -15,6 +15,6 @@ abstract class VersionedEntity extends net.minecraft.world.level.block.entity.Bl
         self.loadLoot(tag.contains("Loot") ? StoredLoot.CODEC.listOf().parse(provider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag.get("Loot")).result().orElse(java.util.List.of()) : java.util.List.of());
         self.loadUpgrades(tag.contains("Upgrades") ? StoredLoot.CODEC.listOf().parse(provider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag.get("Upgrades")).result().orElse(java.util.List.of()) : java.util.List.of());
         self.lava = Math.max(0, Math.min(16000, tag.getInt("Lava")));
-        self.energy = Math.max(0, Math.min(16000, tag.getInt("Energy")));
+        self.energy = Math.max(0, tag.getInt("Energy"));
     }
 }

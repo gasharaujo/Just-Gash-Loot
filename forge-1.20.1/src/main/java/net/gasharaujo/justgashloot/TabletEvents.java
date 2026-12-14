@@ -4,6 +4,7 @@ import net.minecraft.world.InteractionResult;
 public final class TabletEvents {
     private TabletEvents() {}
     public static void register() {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(TabletEvents::datapackSync);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, TabletEvents::block);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, TabletEvents::entity);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, TabletEvents::specific);
@@ -31,6 +32,11 @@ public final class TabletEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (player.isShiftKeyDown()) Tablets.sync(player, true, "", 0); else Tablets.capture(player, event.getTarget());
         }
+    }
+    private static void datapackSync(net.minecraftforge.event.OnDatapackSyncEvent event) {
+        if (event.getPlayer() == null) LootContents.invalidate();
+        LootCatalogPacket.sync(event.getPlayer() == null
+                ? event.getPlayerList().getPlayers() : java.util.List.of(event.getPlayer()));
     }
     private static void login(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) Tablets.sync(player, false, "", 0);

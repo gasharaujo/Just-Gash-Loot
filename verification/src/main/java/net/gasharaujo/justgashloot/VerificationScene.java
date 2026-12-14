@@ -55,7 +55,7 @@ public final class VerificationScene {
             menu.handleClick(40, 0, "PICKUP", player);
             VerificationChecks.check(machine.playerContext(level) == player, "Online Player Upgrade resolves the connected real player");
             machine.setTable(VerificationV2Checks.PLAYER);
-            for (int i = 0; i < 4; i++) { machine.energy = 16000; machine.serverTick(); }
+            for (int i = 0; i < 128 && machine.count(0) == 0; i++) { machine.energy = 40000; machine.serverTick(); }
             VerificationChecks.check(machine.count(0) == 1 && machine.template(0).is(Items.EMERALD), "Connected real player generates player-conditioned loot");
             machine.energy = 0;
             var entry = Tablets.library(player); entry.tables.clear();

@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "justgashloot:loot_core",
+    "minecraft:echo_shard",
+    "minecraft:heart_of_the_sea",
+    "minecraft:nether_star",
+    "minecraft:totem_of_undying",
+    "minecraft:turtle_egg",
+    "minecraft:torchflower",
+    "minecraft:pitcher_plant",
+    "minecraft:sniffer_egg",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:dragon_head"
+  ]
+}

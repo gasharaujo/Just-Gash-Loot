@@ -28,9 +28,12 @@ public final class GenerationCycle {
 
     /** Returns true exactly once for a completed cycle. No fuel means no progress. */
     public boolean tick(Settings installed, Fuel fuel) {
+        return tick(installed, fuel, GenerationBalance.current);
+    }
+    boolean tick(Settings installed, Fuel fuel, GenerationBalance rates) {
         advanced = false;
-        if (settings == null || work == 0 && credit == 0) { settings = installed; balance = GenerationBalance.current; }
-        if (balance == null) { balance = GenerationBalance.current; lavaFraction = lavaThirds / 3.0; }
+        if (settings == null || work == 0 && credit == 0) { settings = installed; balance = rates; }
+        if (balance == null) { balance = rates; lavaFraction = lavaThirds / 3.0; }
         if (credit == 0) {
             double feCharge = energyFraction + balance.cost(true) / balance.ticks(true, settings.speed);
             int fe = (int) Math.floor(feCharge + 1e-9);
@@ -56,8 +59,11 @@ public final class GenerationCycle {
     }
     /** Call after consuming this cycle's settings for the loot roll. */
     public void next(Settings installed) {
-        if (!installed.equals(settings) || !balance.sameRates(GenerationBalance.current)) {
-            credit = 0; settings = installed; balance = GenerationBalance.current;
+        next(installed, GenerationBalance.current);
+    }
+    void next(Settings installed, GenerationBalance rates) {
+        if (!installed.equals(settings) || !balance.sameRates(rates)) {
+            credit = 0; settings = installed; balance = rates;
             work = 0; workFraction = energyFraction = lavaFraction = 0; lavaThirds = 0;
         }
     }

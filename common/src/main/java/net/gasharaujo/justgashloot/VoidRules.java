@@ -26,13 +26,36 @@ public final class VoidRules {
         if (!id.contains(":")) id = "minecraft:" + id;
         return ID.matcher(id).matches() && (tag ? id.length() < LENGTH : id.length() <= LENGTH) ? (tag ? "#" : "") + id : "";
     }
-    public static List<String> restore(List<String> entries) {
+    static String normalizeAllowed(String text) {
+        if (text == null || text.length() > LENGTH) return "";
+        String value = text.strip();
+        if (!value.startsWith("@")) return normalize(value);
+        try {
+            var rule = EnchantmentRule.parse(value.substring(1));
+            String result = "@" + rule.id() + (rule.level() == 0 ? "" : "=" + rule.level());
+            return result.length() <= LENGTH ? result : "";
+        } catch (IllegalArgumentException invalid) { return ""; }
+    }
+
+    public static List<String> restore(List<String> entries) { return restore(entries, false); }
+
+    static List<String> restore(List<String> entries, boolean allowed) {
         var result = new LinkedHashSet<String>();
         if (entries != null) for (String entry : entries) {
-            String id = normalize(entry);
+            String id = allowed ? normalizeAllowed(entry) : normalize(entry);
             if (!id.isEmpty()) result.add(id);
             if (result.size() == LIMIT) break;
         }
         return new ArrayList<>(result);
+    }
+
+    record EnchantmentRule(String id, int level) {
+        static EnchantmentRule parse(String text) {
+            int split = text.indexOf('=');
+            String id = VoidRules.normalize(split < 0 ? text : text.substring(0, split));
+            int level = split < 0 ? 0 : Integer.parseInt(text.substring(split + 1).strip());
+            if (id.isEmpty() || id.startsWith("#") || split >= 0 && level <= 0) throw new IllegalArgumentException("Invalid enchantment rule");
+            return new EnchantmentRule(id, level);
+        }
     }
 }

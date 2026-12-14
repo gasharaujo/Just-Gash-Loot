@@ -23,7 +23,7 @@ public final class Platform {
     private static boolean matchesEnchantment(net.minecraft.world.item.enchantment.ItemEnchantments enchantments,
             net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key, int level) {
         for (var entry : enchantments.entrySet()) {
-            if (entry.getKey().is(key) && (level == 0 || entry.getIntValue() == level)) return true;
+            if (entry.getKey().is(key) && (level == 0 || entry.getIntValue() >= level)) return true;
         }
         return false;
     }

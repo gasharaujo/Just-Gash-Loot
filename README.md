@@ -1,6 +1,6 @@
 # Just Gash Loot
 
-Mod de Minecraft por **Gasharaujo**, versão **3.1.0**. **All Rights Reserved**.
+Mod de Minecraft por **Gasharaujo**, versão **3.2.0**. **All Rights Reserved**.
 
 O Loot Generator reproduz loot tables capturadas com o Loot Tablet, usando FE ou um combustível líquido configurável, com lava por padrão.
 Possui armazenamento de grandes contagens e upgrades de economia, velocidade, quantidade,
@@ -12,16 +12,16 @@ Instale o mesmo JAR no cliente e no servidor, escolhendo a versão correspondent
 
 | Minecraft | Loader de referência | Arquivo em `artifacts/` |
 | --- | --- | --- |
-| 1.20.1 | Forge 47.4.10 | `justgashloot-forge-1.20.1-3.1.0.jar` |
-| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-3.1.0.jar` |
-| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-3.1.0.jar` |
-| 26.3 | NeoForge 26.3.0.113 | `justgashloot-neoforge-26.3-3.1.0.jar` |
+| 1.20.1 | Forge 47.4.10 | `justgashloot-forge-1.20.1-3.2.0.jar` |
+| 1.21.1 | NeoForge 21.1.248 | `justgashloot-neoforge-1.21.1-3.2.0.jar` |
+| 26.1.2 | NeoForge 26.1.2.109 | `justgashloot-neoforge-26.1.2-3.2.0.jar` |
+| 26.3 | NeoForge 26.3.0.113 | `justgashloot-neoforge-26.3-3.2.0.jar` |
 
 O Loot Generator e o Void Filter estão disponíveis nas quatro versões. O Trial
 Simulator requer uma versão de Minecraft com Trial Chambers, disponível nas
 três builds NeoForge desta release.
 
-Jade, Lootr e SCC são opcionais. Referências de integração:
+JEI, Jade, Lootr e SCC são opcionais. Referências de integração:
 
 | Minecraft | Jade | Lootr |
 | --- | --- | --- |
@@ -56,6 +56,17 @@ auxiliares vazias, inclusive as usadas por certos item frames, são recusados co
 Drops de mobs não são capturados. Tabelas indisponíveis continuam na coleção, mas
 não podem ser aplicadas até voltarem a existir.
 
+## Loot Core e JEI
+
+A cada 50 baús com loot gerados ao abrir, o jogador encontra um Loot Core.
+O progresso é individual e fica salvo no mundo. O gerador não produz o núcleo,
+mesmo com Player Upgrade ou uma tabela personalizada que inclua o item.
+
+A categoria **Saídas do Gerador de Loot** no JEI mostra os itens possíveis por
+tabela do servidor. Ela considera referências entre tabelas e tags de itens.
+Condições, sorte e funções podem alterar o resultado de um sorteio. Para abrir a
+categoria, consulte os usos do Loot Generator no JEI.
+
 ## Configuração e Trial Simulator
 
 Edite `justgashloot-server.toml` no diretório `serverconfig/` do mundo
@@ -69,6 +80,22 @@ baseSpeedMultiplier = 1.0
 baseConsumptionMultiplier = 1.0
 liquidFuel = "minecraft:lava"
 lootMultipliers = ["minecraft:diamond=0.5"]
+
+[consumption]
+energyPerCycle = 100000
+energyCapacity = 350000
+lavaPerCycle = 800
+legacyConsumption = false
+surcharges = [
+  "item minecraft:diamond multiplier=1.2",
+  "item minecraft:netherite_ingot multiplier=2",
+  "tag minecraft:storage_blocks multiplier=1.5",
+  "table minecraft:chests/bastion_treasure total=350k",
+]
+
+[recipes]
+legacyRecipes = false
+lootgeneratorMaterials = []
 
 [voidFilter]
 blacklist = ["minecraft:book", "minecraft:enchanted_book", "minecraft:diamond_sword"]
@@ -90,6 +117,25 @@ custo do líquido selecionado, em mB. Use o ID de um fluido fonte para trocar a
 lava. Se houver outro fluido no tanque, esvazie-o com baldes ou tubos antes de
 abastecer com o novo.
 
+As regras de custo em FE valem para os itens possíveis na tabela antes do sorteio.
+Uma regra de item ou tag conta uma vez por operação. Some os multiplicadores
+que correspondem e aplique o resultado ao consumo base. Se algum total fixo
+corresponder, o maior total prevalece antes do desconto do upgrade Energy.
+Use `k`, `m` ou `b` para milhares, milhões ou bilhões. O modo
+`legacyConsumption` volta a 24.000 FE e desativa as sobretaxas. Se um mundo
+existente tiver `energyPerCycle = 24000` configurado, altere-o para 100000
+para adotar o novo custo base.
+
+A receita aceita Loot Core, fragmento de eco, coração do mar, estrela do Nether,
+totem da imortalidade, ovo de tartaruga, flor da tocha, planta-jarro, ovo de
+farejador, molde de melhoria de netherita ou cabeça de dragão. O Loot Tablet é
+devolvido ao fabricar. `legacyRecipes` volta a usar redstone e
+`lootgeneratorMaterials` aceita uma lista de IDs de itens ou tags para substituir
+os materiais da receita. Com a lista vazia, vale a tag do datapack.
+
+Na aba Void, use o seletor de lista para alternar entre bloqueios e permissões.
+Digite um ID de item, `#namespace:tag` ou `@namespace:encantamento=nível`.
+A regra de encantamento permite o nível selecionado e todos os níveis superiores.
 As listas de permissão têm prioridade sobre o filtro do servidor e o filtro de
 cada máquina. Neste exemplo, espadas e livros encantados com Saque III passam.
 `minecraft:looting` permite qualquer nível de Saque. Use `#minecraft:planks` para
@@ -129,7 +175,7 @@ Cada coluna abaixo corresponde à sua própria categoria de upgrade:
 
 **Speed acelera o consumo na mesma proporção que a geração.** A cobrança básica
 é 1 mB de lava ou 60 FE, multiplicada pelo fator de velocidade da fonte. Sem Energy,
-um ciclo inteiro custa 800 mB de lava ou 24.000 FE, qualquer que seja o Speed.
+um ciclo inteiro custa 800 mB de lava ou 100.000 FE de base, qualquer que seja o Speed.
 Quantity acrescenta sorteios independentes sem multiplicar o gasto novamente.
 
 No Speed T5, cada cobrança é de 20 mB ou 6.000 FE. Com Energy T5, essa cobrança
@@ -139,8 +185,7 @@ sem perda de precisão.
 
 A cada cobrança, FE tem prioridade se houver o valor completo; caso contrário,
 a máquina tenta lava. A mudança de fonte preserva a fração concluída do ciclo.
-Sem recursos, o progresso pausa. A bateria de 16.000 FE exige reposição durante
-um ciclo de 24.000 FE sem Energy.
+Sem recursos, o progresso pausa. A bateria padrão armazena 350.000 FE. O custo por operação pode variar conforme a tabela.
 
 Mudanças nos upgrades gerais entram no próximo ciclo e descartam créditos da
 configuração anterior. Trocar a tabela ou o jogador associado reinicia o progresso.
@@ -221,7 +266,7 @@ ponte entre redes SCC separadas.
   daquele slot. Altere a tecla em **Opções → Controles → Just Gash Loot**; a dica
   do item acompanha a configuração. Upgrades e inventário do jogador são preservados.
 
-O tanque comporta 16.000 mB de lava e a bateria 16.000 FE. Baldes e tubulações
+O tanque comporta 16.000 mB de lava e a bateria 350.000 FE por padrão. Baldes e tubulações
 acessam qualquer face. FE é somente de entrada; água e outros fluidos são rejeitados.
 Esses recursos aparecem no Jade e nas APIs dos loaders, sem barras na GUI.
 
@@ -240,8 +285,8 @@ Todas produzem uma unidade e consomem os ingredientes da matriz:
 
 | Item | Matriz | Ingredientes |
 | --- | --- | --- |
-| Loot Tablet | `nnn / cac / nnn` | `n`: pepita de ferro; `c`: painel de vidro ciano; `a`: painel de vidro azul-claro |
-| Loot Generator | `frf / btb / frf` | `f`: barra de ferro; `r`: redstone; `b`: baú; `t`: Loot Tablet |
+| Loot Tablet, devolvido ao fabricar | `nnn / cac / nnn` | `n`: pepita de ferro; `c`: painel de vidro ciano; `a`: painel de vidro azul-claro |
+| Loot Generator | `frf / btb / frf` | `f`: barra de ferro; `r`: material da tag #justgashloot:lootgenerator_materials; `b`: baú; `t`: Loot Tablet, devolvido ao fabricar |
 | Trial Simulator | `KLK` | `K`: Trial Key normal ou ominosa; `L`: Loot Generator |
 | Upgrade Base | `nMn / MUM / nMn` | `n`: pepita de ferro; `M`: ardósia polida; `U`: bloco de redstone |
 | Upgrades | `nMn / MUM / nMn` | Regras abaixo |
@@ -269,7 +314,7 @@ recolhido fica vazio.
 
 ## Desenvolvimento e verificação
 
-Os projetos ativos usam JDK 21 e 25. Código comum mantém armazenamento e regras;
+Os projetos usam JDK 17, 21 e 25. Código comum mantém armazenamento e regras;
 adaptadores por versão cobrem APIs do Minecraft e dos loaders.
 
 ```powershell

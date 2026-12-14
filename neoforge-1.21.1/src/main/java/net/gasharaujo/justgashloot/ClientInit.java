@@ -6,6 +6,9 @@ final class ClientInit {
     }
     private static final class ClientOnly {
         static void register(net.neoforged.bus.api.IEventBus bus) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                    (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
+                            net.gasharaujo.justgashloot.client.LootCatalogClient.clear());
             bus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) -> {
                 event.register(net.gasharaujo.justgashloot.client.LootKeys.DELETE_OUTPUT);
             });
